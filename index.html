@@ -1,0 +1,3495 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Writing Something Interesting</title>
+  <meta name="description" content="사회 소식 수집, 카테고리 적합성 검토, 6종 전개 집필, 발행 아카이브 및 구글 시트 v2 연동 올인원 웹 앱" />
+  <meta name="theme-color" content="#234E3F" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Writing Something Interesting" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #FAF8F5;
+      --bg-soft: #F3EFE8;
+      --surface: #FFFFFF;
+      --ink: #1F2421;
+      --ink-muted: #5C645F;
+      --ink-light: #8A918C;
+      --primary: #234E3F;
+      --primary-hover: #1A3C30;
+      --primary-soft: #EAF2EE;
+      --accent: #B85C38;
+      --accent-soft: #FBEFE9;
+      --warn: #B7791F;
+      --warn-soft: #FEF7E6;
+      --danger: #B43E3E;
+      --danger-soft: #FDEEEE;
+      --border: #E5DFD5;
+      --border-strong: #D2C9BA;
+      --shadow-sm: 0 1px 3px rgba(31, 36, 33, 0.05);
+      --shadow-md: 0 6px 20px rgba(31, 36, 33, 0.08);
+      --radius: 14px;
+      --radius-sm: 9px;
+      --font-sans: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+      --font-serif: 'Noto Serif KR', Georgia, serif;
+      --sidebar-w: 252px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+    button { cursor: pointer; }
+    a { color: var(--primary); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* Layout Shell */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: var(--sidebar-w);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 30;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 4px 8px 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--primary);
+      display: grid;
+      place-items: center;
+      color: #FAF8F5;
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-family: var(--font-serif);
+      font-size: 14.5px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--ink);
+    }
+    .brand-sub {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 11px 13px;
+      border: 1px solid transparent;
+      border-radius: 11px;
+      background: transparent;
+      color: var(--ink-muted);
+      font-weight: 500;
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+    .nav-btn:hover {
+      background: var(--bg-soft);
+      color: var(--ink);
+    }
+    .nav-btn.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: #C9DDD4;
+      font-weight: 700;
+    }
+    .nav-badge {
+      margin-left: auto;
+      font-size: 11px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--bg-soft);
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+    .nav-btn.active .nav-badge {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .sidebar-foot {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .sync-pill {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      color: var(--ink-muted);
+      padding: 7px 10px;
+      border-radius: 9px;
+      background: var(--bg);
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #2F855A;
+      flex-shrink: 0;
+    }
+    .dot.warn { background: var(--warn); }
+    .dot.off { background: var(--ink-light); }
+
+    .main-wrap {
+      flex: 1;
+      margin-left: var(--sidebar-w);
+      min-width: 0;
+      padding: 28px 32px 64px;
+      max-width: 1260px;
+    }
+
+    .mobile-header {
+      display: none;
+      position: sticky;
+      top: 0;
+      z-index: 25;
+      background: rgba(250, 248, 245, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .mobile-nav {
+      display: none;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 35;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+    .mobile-nav button {
+      border: none;
+      background: transparent;
+      padding: 6px 4px;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 11px;
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+    .mobile-nav button.active {
+      color: var(--primary);
+      background: var(--primary-soft);
+      font-weight: 700;
+    }
+    .mobile-nav .m-ic { font-size: 17px; line-height: 1.2; }
+
+    .fab {
+      display: none;
+      position: fixed;
+      right: 18px;
+      bottom: calc(74px + env(safe-area-inset-bottom));
+      z-index: 34;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-size: 26px;
+      box-shadow: 0 8px 22px rgba(35, 78, 63, 0.34);
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Typography & Common UI */
+    .page-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    .page-title {
+      font-family: var(--font-serif);
+      font-size: 25px;
+      font-weight: 700;
+      margin: 0;
+      letter-spacing: -0.02em;
+    }
+    .page-desc {
+      margin: 4px 0 0;
+      font-size: 13.5px;
+      color: var(--ink-muted);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .card + .card { margin-top: 14px; }
+    .card-soft {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+    }
+
+    .section-title {
+      font-family: var(--font-serif);
+      font-size: 16.5px;
+      font-weight: 700;
+      margin: 0 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 13.5px;
+      font-weight: 600;
+      transition: all 0.14s ease;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--bg-soft); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-accent {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn-accent:hover { filter: brightness(0.92); }
+    .btn-soft {
+      background: var(--primary-soft);
+      border-color: #C7DDD2;
+      color: var(--primary);
+    }
+    .btn-soft:hover { background: #DCEAE3; }
+    .btn-warn {
+      background: var(--warn-soft);
+      border-color: #EBD197;
+      color: #8A5A10;
+    }
+    .btn-danger {
+      background: var(--danger-soft);
+      border-color: #ECC0C0;
+      color: var(--danger);
+    }
+    .btn-sm { padding: 6px 10px; font-size: 12.5px; border-radius: 7px; }
+    .btn-xs { padding: 4px 8px; font-size: 12px; border-radius: 6px; }
+
+    /* Inputs */
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: #FFFDFB;
+      color: var(--ink);
+      font-size: 14px;
+      transition: border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(35, 78, 63, 0.12);
+      background: #fff;
+    }
+    .textarea { resize: vertical; min-height: 90px; line-height: 1.65; }
+    .field-label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-bottom: 5px;
+    }
+
+    /* Badges & Chips */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+    .b-cat { background: var(--bg-soft); color: var(--ink); border-color: var(--border); }
+    .b-primary { background: var(--primary-soft); color: var(--primary); border-color: #C7DDD2; }
+    .b-accent { background: var(--accent-soft); color: var(--accent); border-color: #EBC8B9; }
+    .b-warn { background: var(--warn-soft); color: #8A5A10; border-color: #EBD197; }
+    .b-danger { background: var(--danger-soft); color: var(--danger); border-color: #ECC0C0; }
+    .b-muted { background: #F1F1EE; color: var(--ink-muted); border-color: #E0DFDA; }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .chip {
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      transition: all 0.12s;
+    }
+    .chip:hover { background: var(--bg-soft); color: var(--ink); }
+    .chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      font-weight: 600;
+    }
+    .tag-pill {
+      display: inline-block;
+      font-size: 12px;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 2px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .tag-pill:hover { background: #D8E8E0; }
+
+    /* Grids & Helpers */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .flex-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .flex-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .mt-1 { margin-top: 8px; }
+    .mt-2 { margin-top: 14px; }
+    .mt-3 { margin-top: 20px; }
+    .muted { color: var(--ink-muted); font-size: 13px; }
+    .small { font-size: 12px; color: var(--ink-muted); }
+
+    /* Idea Cards */
+    .idea-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin-bottom: 12px;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .idea-card.selected {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(35, 78, 63, 0.14);
+    }
+    .idea-summary {
+      font-size: 15.5px;
+      font-weight: 600;
+      color: var(--ink);
+      margin: 8px 0 6px;
+      line-height: 1.5;
+    }
+    .idea-thought {
+      margin: 8px 0;
+      padding: 9px 12px;
+      background: var(--bg);
+      border-left: 3px solid var(--accent);
+      border-radius: 0 8px 8px 0;
+      font-size: 13.5px;
+      color: var(--ink);
+    }
+
+    /* Alert Banners */
+    .banner {
+      border-radius: 12px;
+      padding: 12px 15px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 13.5px;
+    }
+    .banner-warm { background: var(--warn-soft); border: 1px solid #EBD49E; color: #6B470C; }
+    .banner-green { background: var(--primary-soft); border: 1px solid #C5DCD1; color: var(--primary); }
+    .banner-accent { background: var(--accent-soft); border: 1px solid #E9C4B4; color: #7C381C; }
+
+    .sticky-combine {
+      position: sticky;
+      bottom: 16px;
+      z-index: 20;
+      background: var(--ink);
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow-md);
+      margin-top: 12px;
+    }
+
+    /* Writing Studio Sub-stepper */
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin: 16px 0 18px;
+    }
+    .step-btn {
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      text-align: left;
+      transition: all 0.14s;
+    }
+    .step-btn:hover { background: var(--bg-soft); }
+    .step-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .step-num { font-size: 11px; opacity: 0.78; font-weight: 700; display: block; }
+    .step-lbl { font-size: 13.5px; font-weight: 700; }
+
+    .struct-card {
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 15px;
+      background: var(--surface);
+      cursor: pointer;
+      transition: all 0.15s;
+      position: relative;
+    }
+    .struct-card:hover { border-color: var(--primary); transform: translateY(-1px); }
+    .struct-card.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: 0 0 0 2px rgba(35, 78, 63, 0.12);
+    }
+    .struct-steps {
+      margin: 8px 0 0;
+      padding-left: 16px;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+
+    .editor-block {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px 16px;
+      background: var(--surface);
+      margin-bottom: 14px;
+    }
+    .progress-bar {
+      height: 6px;
+      background: var(--bg-soft);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 999px;
+      transition: width 0.2s ease;
+    }
+    .progress-fill.accent { background: var(--accent); }
+    .starter-btn {
+      font-size: 12px;
+      padding: 4px 9px;
+      border-radius: 7px;
+      border: 1px dashed var(--border-strong);
+      background: var(--bg);
+      color: var(--ink-muted);
+    }
+    .starter-btn:hover { background: var(--primary-soft); color: var(--primary); border-color: var(--primary); }
+
+    .magazine-preview {
+      background: #FFFDF9;
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 28px 30px;
+      font-family: var(--font-serif);
+      line-height: 1.9;
+    }
+    .magazine-preview h2 {
+      margin: 0 0 8px;
+      font-size: 22px;
+      line-height: 1.4;
+    }
+    .magazine-preview .lead-msg {
+      color: var(--primary);
+      font-size: 14.5px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+    .magazine-preview p {
+      margin: 0 0 16px;
+      white-space: pre-wrap;
+      font-size: 15.5px;
+    }
+
+    /* KPI & Charts */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
+      gap: 11px;
+      margin-bottom: 16px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 15px;
+    }
+    .kpi-label { font-size: 12px; color: var(--ink-muted); font-weight: 600; }
+    .kpi-val {
+      font-family: var(--font-serif);
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-top: 4px;
+    }
+    .kpi-card.accent .kpi-val { color: var(--primary); }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .data-table th, .data-table td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    .data-table th {
+      background: var(--bg);
+      color: var(--ink-muted);
+      font-weight: 600;
+      font-size: 12px;
+    }
+    .data-table td.num, .data-table th.num { text-align: right; }
+
+    /* Modals & Toast */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 26, 23, 0.52);
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 660px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.22);
+      padding: 22px 24px;
+    }
+    .modal-wide { max-width: 840px; }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    .modal-title {
+      font-family: var(--font-serif);
+      font-size: 18px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--ink);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 500;
+      z-index: 90;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      box-shadow: var(--shadow-md);
+      max-width: 90vw;
+      text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .code-box {
+      background: #1B201D;
+      color: #E8ECE9;
+      padding: 14px;
+      border-radius: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.55;
+      overflow-x: auto;
+      max-height: 260px;
+      white-space: pre;
+    }
+
+    details.criteria-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 13px;
+      background: var(--bg);
+      margin-top: 12px;
+    }
+    details.criteria-box summary {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--primary);
+    }
+
+    /* Print sheet for handwriting card */
+    #printSheet { display: none; }
+    @media print {
+      body { background: #fff; }
+      .app-shell, .mobile-header, .mobile-nav, .fab, .modal-backdrop, .toast { display: none !important; }
+      #printSheet {
+        display: block !important;
+        padding: 8mm;
+        color: #111;
+        font-family: var(--font-serif);
+      }
+      .print-card {
+        border: 1.2pt solid #222;
+        padding: 10mm;
+      }
+      .print-card.a5 { max-width: 148mm; margin: 0 auto; }
+      .print-card.b5 { max-width: 182mm; margin: 0 auto; }
+      .print-head { border-bottom: 1pt solid #444; padding-bottom: 6mm; margin-bottom: 6mm; }
+      .print-block { border: 0.6pt solid #888; padding: 4mm 5mm; margin-bottom: 4.5mm; page-break-inside: avoid; }
+      .print-lines {
+        margin-top: 4mm;
+        height: 20mm;
+        background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 6.5mm, #ccc 6.5mm, #ccc 6.8mm);
+      }
+    }
+
+    /* Mobile Responsive */
+    @media (max-width: 900px) {
+      .sidebar { display: none; }
+      .mobile-header { display: flex; }
+      .mobile-nav { display: grid; }
+      .fab { display: flex; }
+      .main-wrap {
+        margin-left: 0;
+        padding: 16px 14px 96px;
+      }
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+      .stepper { grid-template-columns: repeat(2, 1fr); }
+      .toast { bottom: 84px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="mobile-header">
+    <div style="display:flex;align-items:center;gap:9px;">
+      <div class="brand-icon" style="width:32px;height:32px;font-size:15px;">筆</div>
+      <div>
+        <div style="font-family:var(--font-serif);font-weight:700;font-size:14px;line-height:1.2;">Writing Something Interesting</div>
+        <div style="font-size:11px;color:var(--ink-muted);" id="mobileSubtitle">시사 글감 &amp; 집필 스튜디오</div>
+      </div>
+    </div>
+    <button class="btn btn-sm btn-soft" onclick="openQuickCaptureModal()">+ 빠른 수집</button>
+  </header>
+
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">筆</div>
+        <div>
+          <div class="brand-title">Writing Something Interesting</div>
+          <div class="brand-sub">시사 글감 &amp; 집필 스튜디오</div>
+        </div>
+      </div>
+      <nav class="nav-list" id="desktopNav"></nav>
+      <div class="sidebar-foot">
+        <button class="btn btn-primary" style="width:100%;" onclick="openQuickCaptureModal()">+ 10초 글감 캡처</button>
+        <div class="sync-pill" id="sidebarSyncStatus">
+          <span class="dot off"></span>
+          <span>로컬 저장 중</span>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-wrap" id="appMain"></main>
+  </div>
+
+  <nav class="mobile-nav" id="mobileNav"></nav>
+  <button class="fab" aria-label="빠른 글감 수집" onclick="openQuickCaptureModal()">+</button>
+
+  <!-- Generic Modal Container -->
+  <div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target===this) closeModal()">
+    <div class="modal" id="modalBox"></div>
+  </div>
+
+  <div id="printSheet"></div>
+  <div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================================
+ * 1. 상수, 스키마, 카테고리 기준표, 전개 방식 정의 (구글 시트 v2 100% 호환)
+ * ============================================================================ */
+const STORAGE_KEY = 'column_notebook_studio_allinone_v2';
+const CATEGORIES = ['사회', '경제', '기술/AI', '문화/미디어', '일상/트렌드', '기타'];
+const PROGRESS_STATUSES = ['수집', '숙성중', '설계중', '초안작성', '발행완료', '보류'];
+const REVIEW_STATUSES = ['검토전', '적합(확정)', '변경필요', '복합'];
+const WORK_STATUSES = ['뼈대 작성', '자료 보강', '초안 작성', '교정 완료', '발행 완료'];
+const DRAFT_METHODS = ['손글씨 초안', '디지털 초안', '혼합'];
+const TEMPLATE_TYPES = ['시사 칼럼', 'OTT/콘텐츠 리뷰'];
+const CHANNELS = ['블로그', '브런치', '뉴스레터', 'SNS', '기타'];
+const TONES = ['담백한 에세이', '날카로운 시사 비평', '따뜻한 일상 관찰', '차분한 해설·분석'];
+
+const CATEGORY_CRITERIA = {
+  '사회': {
+    desc: '인구·노동·교육·주거·복지·공공정책·세대 갈등·공동체 변화',
+    angleQ: '이 현상은 우리 사회의 어떤 구조적 빈틈이나 관계 변화를 드러내는가?',
+    checklist: ['특정 집단 일반화 없이 구조적 배경을 짚었는가?', '공식 통계나 정책 1차 출처를 확인했는가?'],
+    keywords: { '저출생':3,'고령화':3,'인구':2,'노동':3,'근로':2,'교육':2,'복지':3,'의료':2,'기후':2,'환경':2,'정책':2,'지자체':2,'공공':2,'청년':2,'세대':2,'갈등':2,'주거':2,'전세':2,'1인가구':2,'고립':3,'돌봄':3,'커뮤니티':2,'안전':2 }
+  },
+  '경제': {
+    desc: '물가·금리·소비 구조·구독경제·고정비·기업 전략·시장·가계 재무',
+    angleQ: '돈의 흐름과 비용 구조가 개인의 선택을 어떻게 바꾸고 있는가?',
+    checklist: ['금액·비율·증감률 등 수치가 정확한가?', '소비자와 기업 양쪽의 유인을 균형 있게 봤는가?'],
+    keywords: { '물가':3,'금리':3,'환율':3,'증시':3,'주식':2,'투자':2,'경기':2,'기업':2,'부동산':3,'가계부채':3,'소비':2,'구독':3,'구독경제':3,'고정비':3,'월정액':3,'자동결제':3,'요금':2,'가격':2,'자영업':3,'소상공인':3,'시장':2,'세금':2 }
+  },
+  '기술/AI': {
+    desc: '생성형 AI·알고리즘·검색 변화·반도체·로봇·보안·디지털 전환',
+    angleQ: '새 기술이 인간의 일하는 방식과 사고 습관을 어떻게 재편하는가?',
+    checklist: ['전문 용어를 독자가 이해할 일상 언어로 풀었는가?', '기술 만능론이나 과도한 공포에 치우치지 않았는가?'],
+    keywords: { 'AI':3,'인공지능':3,'생성형':3,'챗GPT':3,'제미나이':3,'LLM':3,'반도체':3,'로봇':3,'알고리즘':3,'검색':2,'제로클릭':3,'빅테크':3,'플랫폼':2,'보안':2,'데이터':2,'자동화':2,'디지털':2,'오픈소스':3 }
+  },
+  '문화/미디어': {
+    desc: 'OTT·영화·드라마·도서·출판·언론·블로그·뉴스레터·창작 생태계',
+    angleQ: '작품이나 미디어 형식의 변화가 오늘날 대중의 욕망을 어떻게 비추는가?',
+    checklist: ['작품/미디어의 구체적 장면·인물·연출 근거를 들었는가?', '단순 줄거리 요약을 넘어 사회적 메시지와 연결했는가?'],
+    keywords: { 'OTT':3,'넷플릭스':3,'티빙':3,'영화':3,'드라마':3,'웹툰':3,'출판':3,'독서':2,'유튜브':2,'언론':3,'미디어':3,'블로그':2,'콘텐츠':3,'뉴스레터':3,'저작권':3,'연출':3,'서사':3,'영상미':3,'필자':2 }
+  },
+  '일상/트렌드': {
+    desc: '2030/Z세대 유행·무지출/구독 다이어트·취미·루틴·라이프스타일·소소한 생활 변화',
+    angleQ: '사소해 보이는 유행 뒤에 숨은 사람들의 진짜 피로감이나 바람은 무엇인가?',
+    checklist: ['유행 소개에 그치지 않고 내 경험과 시선을 담았는가?', '일시적 밈을 과장하지 않고 일상의 맥락으로 연결했는가?'],
+    keywords: { '트렌드':3,'유행':3,'챌린지':3,'무지출':3,'다이어트':2,'편의점':3,'카페':2,'취미':2,'라이프스타일':3,'2030':2,'MZ':2,'Z세대':3,'미니멀':3,'루틴':2,'웰니스':3,'필사':3,'만년필':2,'아날로그':3,'디톡스':3 }
+  },
+  '기타': {
+    desc: '위 5개 범주에 속하지 않는 개인 에세이·복합 단상·기록',
+    angleQ: '이 단상이 독자에게 어떤 작은 공명이나 질문을 건넬 수 있는가?',
+    checklist: ['글의 핵심 초점이 한 문장으로 요약되는가?', '불필요한 군더더기 문단을 덜어냈는가?'],
+    keywords: {}
+  }
+};
+
+const STRUCTURES = [
+  {
+    id: 'current4',
+    name: '시사 4단 (기본 추천)',
+    desc: '사회 소식을 가볍고 명료하게 풀어내는 소칼럼 표준 구조',
+    recommendFor: ['사회', '경제', '기술/AI', '일상/트렌드'],
+    recommendTemplate: '시사 칼럼',
+    sections: [
+      { key: 's1', title: '1단계: 계기/사건 (도입)', ratio: 0.2, guide: '독자가 고개를 끄덕일 만한 최근 소식이나 일상 장면 하나로 문을 여세요.', starters: ['최근 뉴스를 보다가 유독 눈에 밟힌 숫자가 있었다.', '얼마 전까지만 해도 낯설던 풍경이 어느새 일상이 됐다.', '이번 주 가장 자주 마주친 단어는 단연 이것이었다.'] },
+      { key: 's2', title: '2단계: 핵심 질문 (문제 제기)', ratio: 0.2, guide: '단순 정보 전달을 넘어, 이 글이 던지는 단 하나의 날카로운 질문으로 좁히세요.', starters: ['여기서 문득 한 가지 질문이 떠오른다.', '편리함 뒤에 가려진 진짜 비용은 무엇일까?', '우리는 왜 유독 이 대목에서 피로감을 느낄까?'] },
+      { key: 's3', title: '3단계: 내 시선과 근거 (전개)', ratio: 0.45, guide: '기사 팩트·수치·반대 시각을 짚은 뒤, 나만의 해석과 1차 경험을 중심에 세우세요.', starters: ['겉으로 드러난 현상보다 안쪽의 구조를 들여다보면 다르다.', '물론 반론도 만만치 않다. 하지만 놓치지 말아야 할 지점은', '내 일상에서도 비슷한 순간을 겪었다.'] },
+      { key: 's4', title: '4단계: 한 줄 마무리 (여운/결론)', ratio: 0.15, guide: '거창한 해법보다 독자 마음에 오래 남는 한 문장으로 매듭지으세요.', starters: ['결국 우리가 지켜야 할 것은 속도가 아니라 기준이다.', '거창한 답은 없지만, 오늘 당장 바꿀 수 있는 선택은 분명하다.', '다음에 같은 소식을 마주할 때, 나는 이 질문을 먼저 꺼내려 한다.'] }
+    ]
+  },
+  {
+    id: 'intro_body_conc',
+    name: '서론 - 본론 - 결론',
+    desc: '가장 익숙하고 안정적인 논설·칼럼 정석 구조',
+    recommendFor: ['사회', '경제', '기타'],
+    recommendTemplate: '시사 칼럼',
+    sections: [
+      { key: 's1', title: '서론: 화두 던지기', ratio: 0.2, guide: '배경 상황과 이 글을 쓰게 된 문제의식을 간결하게 제시하세요.', starters: ['요즘 주변에서 가장 자주 들리는 이야기가 있다.', '이 문제는 생각보다 우리 일상 가까이에 와 있다.'] },
+      { key: 's2', title: '본론 1: 현황과 핵심 근거', ratio: 0.35, guide: '관련 소식·통계·사례를 정리해 논의의 토대를 세우세요.', starters: ['실제 데이터를 살펴보면 흐름은 뚜렷하다.', '현장의 반응은 크게 두 갈래로 나뉜다.'] },
+      { key: 's3', title: '본론 2: 반론 점검과 내 해석', ratio: 0.3, guide: '다른 시각을 공정하게 짚은 뒤 내 관점을 설득력 있게 펼치세요.', starters: ['일각에서는 이런 우려를 제기한다. 일리가 있지만,', '한 걸음 물러서서 보면 본질은 다른 곳에 있다.'] },
+      { key: 's4', title: '결론: 요약과 제언', ratio: 0.15, guide: '핵심 메시지를 다시 환기하고 앞으로 지켜볼 포인트를 남기세요.', starters: ['요컨대 지금 필요한 것은 새로운 기술이 아니라 균형이다.', '이 작은 변화가 어디로 이어질지 계속 기록해 보려 한다.'] }
+    ]
+  },
+  {
+    id: 'kiseung',
+    name: '기 - 승 - 전 - 결',
+    desc: '일상 관찰에서 뜻밖의 통찰로 반전시키는 에세이형 칼럼',
+    recommendFor: ['일상/트렌드', '문화/미디어', '기타'],
+    recommendTemplate: '시사 칼럼',
+    sections: [
+      { key: 's1', title: '기(起): 사소한 장면', ratio: 0.2, guide: '구체적인 시간·공간·감각이 살아있는 작은 장면으로 시작하세요.', starters: ['퇴근길 편의점 계산대 앞에서 잠시 멈칫했다.', '주말 아침 노트를 펼치다 문득 지난 기사가 떠올랐다.'] },
+      { key: 's2', title: '승(承): 사회적 맥락으로 확장', ratio: 0.25, guide: '내 작은 경험이 지금 사회 전반의 어떤 흐름과 맞닿아 있는지 넓히세요.', starters: ['알고 보니 나만의 기분 탓은 아니었다.', '비슷한 풍경이 통계와 뉴스에서도 고스란히 잡힌다.'] },
+      { key: 's3', title: '전(轉): 시선의 전환', ratio: 0.35, guide: '당연하게 여기던 통념을 뒤집는 핵심 통찰을 배치하세요.', starters: ['그런데 방향을 살짝 틀어 생각해 보면 이야기가 달라진다.', '진짜 문제는 부족함이 아니라 과잉일지도 모른다.'] },
+      { key: 's4', title: '결(結): 여운 있는 닫기', ratio: 0.2, guide: '처음 꺼낸 장면으로 다시 돌아오며 수미상관의 여운을 남기세요.', starters: ['다시 그 장면으로 돌아가 본다. 이번에는 조금 다르게 보인다.', '오늘 밤 내 수첩에는 그 한 문장을 적어 두기로 했다.'] }
+    ]
+  },
+  {
+    id: 'prep',
+    name: 'PREP (결론-이유-사례-재강조)',
+    desc: '두괄식으로 핵심 주장을 선명하게 전달하는 명쾌한 구조',
+    recommendFor: ['기술/AI', '경제'],
+    recommendTemplate: '시사 칼럼',
+    sections: [
+      { key: 's1', title: 'Point: 핵심 주장 먼저 말하기', ratio: 0.2, guide: '첫 문단에서 내 결론과 입장을 주저 없이 선명하게 밝히세요.', starters: ['결론부터 말하자면, 이 변화는 단순한 유행이 아니다.', '나는 이 현상을 위기보다 재편의 신호로 읽는다.'] },
+      { key: 's2', title: 'Reason: 그렇게 보는 이유', ratio: 0.25, guide: '내 주장을 뒷받침하는 구조적 이유 2~3가지를 정리하세요.', starters: ['이유는 분명하다. 첫째는 비용 구조, 둘째는 습관의 변화다.', '그 배경에는 세 가지 흐름이 동시에 작용한다.'] },
+      { key: 's3', title: 'Example: 구체적 기사·사례', ratio: 0.4, guide: '뉴스 사례, 수치, 일상 경험을 붙여 설득력을 높이세요.', starters: ['대표적인 사례가 최근 보도된 이 움직임이다.', '숫자로 보면 체감은 더 선명해진다.'] },
+      { key: 's4', title: 'Point: 한 줄 재강조', ratio: 0.15, guide: '첫 주장을 한층 깊어진 표현으로 다시 못 박으세요.', starters: ['그래서 지금 점검해야 할 것은 도구가 아니라 방향이다.', '결국 남는 것은 가장 화려한 답이 아니라 가장 단단한 기준이다.'] }
+    ]
+  },
+  {
+    id: 'psa',
+    name: '문제 - 원인 - 대안 (PSA)',
+    desc: '사회 현안과 정책 이슈를 차분히 해부하는 분석형 구조',
+    recommendFor: ['사회', '경제'],
+    recommendTemplate: '시사 칼럼',
+    sections: [
+      { key: 's1', title: 'Problem: 지금 무엇이 문제인가', ratio: 0.25, guide: '문제가 드러난 구체적 사건과 당사자의 불편을 선명하게 보여주세요.', starters: ['겉으로는 매끄러워 보이지만, 현장에서는 이미 신호가 울리고 있다.', '이 문제가 반복되는 이유는 단순히 개인의 부주의 때문이 아니다.'] },
+      { key: 's2', title: 'Cause: 구조적 원인 짚기', ratio: 0.35, guide: '표면적 증상 너머의 제도·유인·문화적 원인을 분해하세요.', starters: ['조금 더 깊이 파고들면 세 가지 원인이 맞물려 있다.', '책임을 개인에게만 돌리기엔 판 자체가 기울어 있다.'] },
+      { key: 's3', title: 'Alternative: 현실적 대안·시선', ratio: 0.25, guide: '해외 사례, 작은 실험, 개인과 사회가 택할 수 있는 선택지를 제시하세요.', starters: ['완벽한 해법은 없어도, 참고할 만한 작은 실험들은 이미 시작됐다.', '당장 제도 전체를 바꾸기 어렵다면 최소한 이 기준부터 세워야 한다.'] },
+      { key: 's4', title: 'Takeaway: 독자에게 남기는 질문', ratio: 0.15, guide: '독자 각자가 자신의 자리에서 떠올려 볼 질문으로 마무리하세요.', starters: ['이 질문을 외면하지 않는 것이 변화의 첫걸음이다.', '당신의 일상에서는 이 신호가 어떤 모습으로 나타나고 있는가?'] }
+    ]
+  },
+  {
+    id: 'ott_review',
+    name: '비평 / 리뷰형 (OTT·콘텐츠)',
+    desc: '사회적 메시지를 중심에 두고 인물·영상미로 증명하는 리뷰 프레임워크',
+    recommendFor: ['문화/미디어'],
+    recommendTemplate: 'OTT/콘텐츠 리뷰',
+    sections: [
+      { key: 's1', title: '1단계: 작품 & 사회적 메시지', ratio: 0.25, guide: '작품이 지금 우리 사회에 던지는 핵심 질문과 화두를 먼저 세우세요.', starters: ['이 작품은 단순한 장르물을 넘어 지금 우리의 불안을 정면으로 비춘다.', '엔딩 크레딧이 올라간 뒤에도 오래 남은 것은 사건보다 한 가지 질문이었다.'] },
+      { key: 's2', title: '2단계: 인물과 서사 근거', ratio: 0.3, guide: '주인공·조연의 선택과 갈등이 사회적 메시지를 어떻게 체현하는지 짚으세요.', starters: ['메시지가 공허하지 않은 이유는 인물의 선택이 지극히 현실적이기 때문이다.', '특히 두 인물이 어긋나는 장면은 오늘날 세대의 단면을 닮았다.'] },
+      { key: 's3', title: '3단계: 영상미·연출·미장센', ratio: 0.3, guide: '색감, 구도, 호흡, 사운드 등 시청각 연출이 주제를 어떻게 강화하는지 분석하세요.', starters: ['대사보다 먼저 말을 거는 것은 화면의 빛과 여백이다.', '카메라가 인물의 뒷모습에 오래 머무는 연출이 감정의 결을 바꾼다.'] },
+      { key: 's4', title: '4단계: 총평과 여운', ratio: 0.15, guide: '이 작품을 지금 볼 이유와 독자에게 남는 여운으로 마무리하세요.', starters: ['자극적인 전개가 넘치는 시대, 오래 곱씹을 여백이 필요한 이들에게 권한다.', '작품은 답을 주지 않는다. 대신 우리가 외면해 온 질문을 조용히 건넨다.'] }
+    ]
+  }
+];
+
+const COMMON_CHECKLIST = [
+  '도입 첫 2문장이 독자의 호기심이나 공감을 끌어내는가?',
+  '인용한 기사·수치·링크에 사실 오류나 누락이 없는가?',
+  '내 생각에 대한 반대 시각이나 예외를 최소 한 번 점검했는가?',
+  '불필요하게 긴 문장을 끊어 호흡이 매끄럽게 읽히는가?',
+  '마지막 한 줄이 글 전체의 핵심과 자연스럽게 맞닿아 있는가?'
+];
+
+const INITIAL_DATA = {
+  version: 2,
+  settings: {
+    staleDays: 14,
+    webhookUrl: '',
+    geminiApiKey: '',
+    lastSyncedAt: '',
+    offlineQueue: []
+  },
+  learnedKeywords: {},
+  ideas: [
+    {
+      id: 'IDEA-001',
+      date: '2026-12-10',
+      category: '기술/AI',
+      summary: '생성형 AI 검색 엔진 확산에 따른 미디어·블로그 유입 감소 및 제로클릭 현상 심화',
+      link: 'https://example.com/news/ai-search-zero-click',
+      thought: "검색 유입이 줄어드는 시대에는 '정보 요약'이 아니라 '고유한 관점과 경험'만이 독자를 남긴다.",
+      tags: '#AI검색 #콘텐츠생존',
+      interest: '상',
+      status: '발행완료',
+      notebooklm: true,
+      reviewStatus: '적합(확정)',
+      altCategory: '문화/미디어',
+      reviewMemo: 'AI 검색 기술 변화가 핵심 발단이라 기술/AI 유지 확정. 미디어 생태계 관점으로 확장 가능.'
+    },
+    {
+      id: 'IDEA-002',
+      date: '2026-12-18',
+      category: '경제',
+      summary: "수도권 1인가구 증가와 고금리·고물가 장기화로 인한 '초소형 소비·구독 경제' 확산",
+      link: 'https://example.com/news/single-household-economy',
+      thought: '소유에서 구독으로 넘어가는 흐름이 생활 필수재까지 번지고 있다. 고정비 피로감은 없을까?',
+      tags: '#1인가구 #구독피로',
+      interest: '상',
+      status: '설계중',
+      notebooklm: true,
+      reviewStatus: '복합',
+      altCategory: '사회',
+      reviewMemo: '구독 소비 구조는 경제지만 1인가구 확산이라는 사회 구조 변화와 맞물림. 칼럼 각도에 따라 선택.'
+    },
+    {
+      id: 'IDEA-003',
+      date: '2026-12-22',
+      category: '일상/트렌드',
+      summary: "2030 세대 중심의 '무지출 챌린지' 및 디지털 구독 서비스 일괄 해지(구독 다이어트) 유행",
+      link: 'https://example.com/news/subscription-diet',
+      thought: "IDEA-002의 구독 경제 확산과 맞물려, 이제는 '무엇을 더 구독할까'보다 '무엇을 끊을까'가 경쟁력이다.",
+      tags: '#1인가구 #구독피로',
+      interest: '중',
+      status: '숙성중',
+      notebooklm: false,
+      reviewStatus: '검토전',
+      altCategory: '경제',
+      reviewMemo: '소비 트렌드로 분류했으나 가계 고정비 절감(경제) 관점 검토 필요.'
+    }
+  ],
+  columns: [
+    {
+      id: 'COL-001',
+      linkedIdeaIds: ['IDEA-001'],
+      title: 'AI가 다 요약해 주는 시대, 우리는 왜 여전히 누군가의 글을 읽을까',
+      coreMessage: '정보 요약은 AI에게 맡기고, 인간 필자는 고유한 관점과 1차 경험의 지문으로 독자를 남긴다.',
+      category: '기술/AI',
+      templateType: '시사 칼럼',
+      structureId: 'current4',
+      seriesId: 'SER-001',
+      targetLength: 2500,
+      tone: '담백한 에세이',
+      draftMethod: '혼합',
+      workStatus: '발행 완료',
+      reviewStatus: '적합(확정)',
+      reviewMemo: '도입부 통계 근거 확인 완료. AI 시대 개인 필자 시리즈 1편.',
+      s1: '최근 AI 검색 요약 기능 도입 이후, 단순 정보성 블로그의 클릭률이 급감했다는 리포트가 잇따르고 있다. 검색창에 질문을 넣으면 링크를 열기도 전에 깔끔한 요약문이 답을 대신해 주는 시대다.',
+      s2: '정답과 요약을 AI가 1초 만에 내놓는 시대에, 인간 필자의 글은 어떤 가치를 가져야 끝까지 읽히고 살아남는가?',
+      s3: "독자는 이제 '무엇(What)'이 아니라 '왜(Why)'와 '누구(Who)'를 소비한다. 1) 직접 겪은 시행착오와 현장의 온도, 2) 여러 뉴스를 자기만의 기준으로 엮어내는 큐레이션 시각, 3) 불완전하더라도 책임지고 말하는 필자의 태도가 AI의 평균 문장과 갈리는 지점이다.",
+      s4: 'AI가 매끄러운 평균의 문장을 쓸 때, 사람의 글은 서툴더라도 자기만의 지문을 남긴다.',
+      checklist: { 0: true, 1: true, 2: true, 3: true, 4: true, 5: true, 6: true },
+      updatedAt: '2026-12-15'
+    },
+    {
+      id: 'COL-002',
+      linkedIdeaIds: ['IDEA-002', 'IDEA-003'],
+      title: '월정액의 늪: 편리함을 샀더니 자유가 줄어들었다',
+      coreMessage: '구독 경제의 편리함이 고정비 피로감으로 바뀌는 순간, 진짜 풍요는 해지할 용기에서 시작된다.',
+      category: '경제',
+      templateType: '시사 칼럼',
+      structureId: 'current4',
+      seriesId: 'SER-002',
+      targetLength: 2200,
+      tone: '따뜻한 일상 관찰',
+      draftMethod: '손글씨 초안',
+      workStatus: '뼈대 작성',
+      reviewStatus: '복합',
+      reviewMemo: 'IDEA-002(경제)+IDEA-003(일상/트렌드) 교차 묶음. 고정비 피로감 중심의 경제 각도로 확정 검토 중.',
+      s1: "OTT부터 생필품, 심지어 가전까지 월정액 구독 모델이 일상을 점령한 가운데, 최근 2030 사이에서는 자동결제를 일괄 정리하는 '구독 다이어트' 챌린지가 번지고 있다.",
+      s2: "초기 비용을 낮춰주던 구독 경제는 왜 어느 순간 우리에게 '고정비 피로감'을 안겨주는 족쇄가 되었을까?",
+      s3: "1) 1인가구 증가로 소량·분할 소비 니즈가 커진 틈을 기업이 '자동 결제'로 파고듦\n2) 해지 방어(다크 패턴)가 만든 심리적 피로감\n3) 이제는 '무엇을 더 구독할까'보다 '무엇을 끊을까'가 생활의 주도권을 가르는 기준이 됨",
+      s4: '진짜 풍요는 몇 개의 구독권을 가졌느냐가 아니라, 내 달력에서 자동이체를 지워낼 수 있는 용기에서 온다.',
+      checklist: { 0: true, 1: false, 2: false, 3: false, 4: false },
+      updatedAt: '2026-12-26'
+    }
+  ],
+  archives: [
+    {
+      id: 'PUB-001',
+      columnId: 'COL-001',
+      date: '2026-12-15',
+      title: "AI 요약의 시대, 끝내 읽히는 글에는 '지문'이 있다",
+      category: '기술/AI',
+      channel: '블로그',
+      link: 'https://blog.example.com/posts/ai-era-writing',
+      length: 2680,
+      summary: '정보 요약은 AI에게 맡기고, 인간 필자는 1차 경험과 고유한 관점으로 승부해야 한다.',
+      memo: "공감 댓글 24건. '평균의 문장' 비유가 인상적이었다는 피드백이 많았음. 다음엔 실제 글쓰기 루틴 사례 보강.",
+      followUpTopic: '뉴스레터 시대에 개인 필자가 살아남는 아카이빙 전략',
+      seriesId: 'SER-001'
+    }
+  ]
+};
+
+/* ============================================================================
+ * 2. 상태 관리 & UI 상태
+ * ============================================================================ */
+let state = loadState();
+const ui = {
+  tab: 'ideas', // ideas | studio | archive | dashboard
+  ideaFilters: { category: '전체', status: '전체', review: '전체', tag: '', query: '' },
+  selectedIdeaIds: new Set(),
+  activeColumnId: state.columns[0] ? state.columns[0].id : null,
+  studioStep: 1, // 1..4
+  showPreview: false,
+  archiveFilters: { category: '전체', series: '전체', channel: '전체', query: '' },
+  reviewQueue: [],
+  reviewQueueIdx: 0
+};
+
+function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
+
+function migrateData(raw) {
+  const base = clone(INITIAL_DATA);
+  if (!raw || typeof raw !== 'object') return base;
+  const merged = {
+    version: 2,
+    settings: Object.assign({}, base.settings, raw.settings || {}),
+    learnedKeywords: Object.assign({}, raw.learnedKeywords || {}),
+    ideas: Array.isArray(raw.ideas) ? raw.ideas.map(normalizeIdea) : base.ideas,
+    columns: Array.isArray(raw.columns) ? raw.columns.map(normalizeColumn) : base.columns,
+    archives: Array.isArray(raw.archives) ? raw.archives.map(normalizeArchive) : base.archives
+  };
+  if (!Array.isArray(merged.settings.offlineQueue)) merged.settings.offlineQueue = [];
+  return merged;
+}
+
+function normalizeIdea(x) {
+  return {
+    id: x.id || nextId('IDEA', []),
+    date: x.date || todayStr(),
+    category: CATEGORIES.includes(x.category) ? x.category : '기타',
+    summary: x.summary || '',
+    link: x.link || '',
+    thought: x.thought || '',
+    tags: x.tags || '',
+    interest: ['상', '중', '하'].includes(x.interest) ? x.interest : '중',
+    status: PROGRESS_STATUSES.includes(x.status) ? x.status : '수집',
+    notebooklm: Boolean(x.notebooklm),
+    reviewStatus: REVIEW_STATUSES.includes(x.reviewStatus) ? x.reviewStatus : '검토전',
+    altCategory: CATEGORIES.includes(x.altCategory) ? x.altCategory : '',
+    reviewMemo: x.reviewMemo || ''
+  };
+}
+
+function normalizeColumn(x) {
+  const linked = Array.isArray(x.linkedIdeaIds)
+    ? x.linkedIdeaIds
+    : (typeof x.linkedIdeaIds === 'string' && x.linkedIdeaIds.trim()
+        ? x.linkedIdeaIds.split(',').map(s => s.trim()).filter(Boolean)
+        : []);
+  return {
+    id: x.id || 'COL-001',
+    linkedIdeaIds: linked,
+    title: x.title || '',
+    coreMessage: x.coreMessage || '',
+    category: CATEGORIES.includes(x.category) ? x.category : '사회',
+    templateType: TEMPLATE_TYPES.includes(x.templateType) ? x.templateType : '시사 칼럼',
+    structureId: STRUCTURES.some(s => s.id === x.structureId) ? x.structureId : (x.templateType === 'OTT/콘텐츠 리뷰' ? 'ott_review' : 'current4'),
+    seriesId: x.seriesId || '',
+    targetLength: Number(x.targetLength) || 2000,
+    tone: x.tone || TONES[0],
+    draftMethod: DRAFT_METHODS.includes(x.draftMethod) ? x.draftMethod : '혼합',
+    workStatus: WORK_STATUSES.includes(x.workStatus) ? x.workStatus : '뼈대 작성',
+    reviewStatus: REVIEW_STATUSES.includes(x.reviewStatus) ? x.reviewStatus : '검토전',
+    reviewMemo: x.reviewMemo || '',
+    s1: x.s1 || '',
+    s2: x.s2 || '',
+    s3: x.s3 || '',
+    s4: x.s4 || '',
+    checklist: x.checklist && typeof x.checklist === 'object' ? x.checklist : {},
+    updatedAt: x.updatedAt || todayStr()
+  };
+}
+
+function normalizeArchive(x) {
+  return {
+    id: x.id || 'PUB-001',
+    columnId: x.columnId || '',
+    date: x.date || todayStr(),
+    title: x.title || '',
+    category: CATEGORIES.includes(x.category) ? x.category : '사회',
+    channel: CHANNELS.includes(x.channel) ? x.channel : '블로그',
+    link: x.link || '',
+    length: Number(x.length) || 0,
+    summary: x.summary || '',
+    memo: x.memo || '',
+    followUpTopic: x.followUpTopic || '',
+    seriesId: x.seriesId || ''
+  };
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return clone(INITIAL_DATA);
+    return migrateData(JSON.parse(raw));
+  } catch (e) {
+    return clone(INITIAL_DATA);
+  }
+}
+
+function saveState(enqueueSync = false) {
+  try {
+    if (enqueueSync && state.settings.webhookUrl && !navigator.onLine) {
+      state.settings.offlineQueue.push({ ts: new Date().toISOString(), type: 'push_all' });
+    }
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {
+    showToast('브라우저 저장 공간이 부족합니다. JSON 백업을 권장합니다.');
+  }
+  updateSyncPill();
+}
+
+/* ============================================================================
+ * 3. 유틸리티
+ * ============================================================================ */
+function esc(str) {
+  return String(str == null ? '' : str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function todayStr() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function daysBetween(dateStr) {
+  if (!dateStr) return 0;
+  const t1 = new Date(dateStr + 'T00:00:00').getTime();
+  if (isNaN(t1)) return 0;
+  const diff = Date.now() - t1;
+  return Math.max(0, Math.floor(diff / 86400000));
+}
+
+function nextId(prefix, list) {
+  let maxN = 0;
+  (list || []).forEach(item => {
+    const m = String(item.id || '').match(/(\d+)$/);
+    if (m) maxN = Math.max(maxN, parseInt(m[1], 10));
+  });
+  return `${prefix}-${String(maxN + 1).padStart(3, '0')}`;
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+function copyText(text, okMsg = '클립보드에 복사했습니다.') {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => showToast(okMsg)).catch(() => fallbackCopy(text, okMsg));
+  } else {
+    fallbackCopy(text, okMsg);
+  }
+}
+
+function fallbackCopy(text, okMsg) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); showToast(okMsg); } catch (e) { showToast('복사에 실패했습니다.'); }
+  document.body.removeChild(ta);
+}
+
+function downloadFile(filename, content, mime = 'text/plain;charset=utf-8') {
+  const blob = new Blob([content], { type: mime });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 100);
+}
+
+function getReviewBadgeClass(status) {
+  if (status === '적합(확정)') return 'b-primary';
+  if (status === '변경필요') return 'b-danger';
+  if (status === '복합') return 'b-accent';
+  return 'b-warn';
+}
+
+function getColumnChars(col) {
+  return [col.s1, col.s2, col.s3, col.s4].map(s => (s || '').replace(/\s/g, '').length).reduce((a, b) => a + b, 0);
+}
+
+function getColumnFullText(col) {
+  return [col.s1, col.s2, col.s3, col.s4].map(s => (s || '').trim()).filter(Boolean).join('\n\n');
+}
+
+function getStructure(id) {
+  return STRUCTURES.find(s => s.id === id) || STRUCTURES[0];
+}
+
+function getAllSeriesIds() {
+  const s = new Set();
+  state.columns.forEach(c => { if (c.seriesId) s.add(c.seriesId); });
+  state.archives.forEach(a => { if (a.seriesId) s.add(a.seriesId); });
+  return Array.from(s).sort();
+}
+
+/* ============================================================================
+ * 4. 카테고리 적합성 검토 엔진 (로컬 가중치 + 수정 이력 학습 + Gemini AI 선택)
+ * ============================================================================ */
+function extractTokens(text) {
+  return Array.from(new Set(
+    String(text || '')
+      .replace(/[^0-9a-zA-Z가-힣\s]/g, ' ')
+      .split(/\s+/)
+      .filter(w => w.length >= 2 && w.length <= 12)
+  ));
+}
+
+function learnFromDecision(text, confirmedCategory) {
+  if (!confirmedCategory || confirmedCategory === '기타') return;
+  const tokens = extractTokens(text).slice(0, 10);
+  if (!state.learnedKeywords[confirmedCategory]) state.learnedKeywords[confirmedCategory] = {};
+  tokens.forEach(tok => {
+    const cur = state.learnedKeywords[confirmedCategory][tok] || 0;
+    state.learnedKeywords[confirmedCategory][tok] = Math.min(6, cur + 1);
+  });
+}
+
+function evaluateCategoryLocal(currentCat, text) {
+  const hay = String(text || '').toLowerCase();
+  const scores = CATEGORIES.map(cat => {
+    let score = 0;
+    const matched = [];
+    const baseDict = CATEGORY_CRITERIA[cat].keywords || {};
+    Object.keys(baseDict).forEach(k => {
+      if (hay.includes(k.toLowerCase())) {
+        score += baseDict[k];
+        matched.push(k);
+      }
+    });
+    const learned = state.learnedKeywords[cat] || {};
+    Object.keys(learned).forEach(k => {
+      if (hay.includes(k.toLowerCase())) {
+        score += learned[k];
+        if (!matched.includes(k)) matched.push(k + '(학습)');
+      }
+    });
+    return { cat, score, matched };
+  }).sort((a, b) => b.score - a.score);
+
+  const top = scores[0];
+  const second = scores[1];
+  const curObj = scores.find(s => s.cat === currentCat) || { cat: currentCat, score: 0, matched: [] };
+
+  let verdict = '적합(확정)';
+  let recommended = currentCat;
+  let altCategory = second && second.score > 0 ? (second.cat === currentCat ? (top.cat === currentCat ? second.cat : top.cat) : second.cat) : '';
+  let reason = '';
+
+  if (top.score === 0) {
+    verdict = '적합(확정)';
+    recommended = currentCat;
+    altCategory = '';
+    reason = '매칭된 핵심 키워드가 적어 현재 선택을 유지합니다. 아래 6개 기준표를 참고해 직접 최종 확정하세요.';
+  } else if (top.cat === currentCat) {
+    if (second.score > 0 && second.score >= top.score * 0.65) {
+      verdict = '복합';
+      recommended = currentCat;
+      altCategory = second.cat;
+      reason = `'${currentCat}'(${top.matched.slice(0,3).join(', ')})와 '${second.cat}'(${second.matched.slice(0,3).join(', ')}) 성격이 함께 강하게 나타나는 복합 주제입니다.`;
+    } else {
+      verdict = '적합(확정)';
+      recommended = currentCat;
+      altCategory = second.score > 0 ? second.cat : '';
+      reason = `핵심 키워드(${top.matched.slice(0,4).join(', ')})가 '${currentCat}' 기준과 잘 부합합니다.`;
+    }
+  } else if (curObj.score > 0 && curObj.score >= top.score * 0.7) {
+    verdict = '복합';
+    recommended = top.cat;
+    altCategory = top.cat;
+    reason = `현재 '${currentCat}'도 타당하지만, '${top.cat}'(${top.matched.slice(0,3).join(', ')}) 비중이 근소하게 더 높습니다.`;
+  } else {
+    verdict = '변경필요';
+    recommended = top.cat;
+    altCategory = top.cat;
+    reason = `내용 핵심(${top.matched.slice(0,4).join(', ')})이 '${currentCat}'보다 '${top.cat}'에 더 가깝게 나타납니다.`;
+  }
+
+  const angleTarget = (altCategory && altCategory !== currentCat) ? altCategory : (recommended !== currentCat ? recommended : (second.score > 0 ? second.cat : '사회'));
+  const altQuestion = CATEGORY_CRITERIA[angleTarget]
+    ? `[${angleTarget} 각도로 틀면] ${CATEGORY_CRITERIA[angleTarget].angleQ}`
+    : '';
+
+  return {
+    engine: '간이 키워드 점검',
+    verdict,
+    recommended,
+    altCategory,
+    reason,
+    altQuestion
+  };
+}
+
+async function evaluateCategoryAI(currentCat, text) {
+  const apiKey = (state.settings.geminiApiKey || '').trim();
+  if (!apiKey) return evaluateCategoryLocal(currentCat, text);
+
+  const prompt = `당신은 한국어 시사 칼럼 편집자입니다. 아래 글감과 현재 선택 카테고리를 검토하고 반드시 순수 JSON만 반환하세요.
+카테고리 후보(정확히 6개 중 선택): ["사회","경제","기술/AI","문화/미디어","일상/트렌드","기타"]
+현재 선택 카테고리: ${currentCat}
+글감 내용: ${text}
+
+JSON 스키마:
+{
+  "verdict": "적합(확정)" | "변경필요" | "복합",
+  "recommended": "가장 적합한 주 카테고리 1개",
+  "altCategory": "함께 고려할 대안 카테고리 1개(없으면 빈 문자열)",
+  "reason": "판단 근거 1~2문장(한국어)",
+  "altQuestion": "다른 카테고리의 각도로 비틀어 쓸 때 나오는 핵심 질문 1줄(한국어)"
+}`;
+
+  try {
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { responseMimeType: 'application/json', temperature: 0.2 }
+        })
+      }
+    );
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    const parsed = JSON.parse(rawText);
+    return {
+      engine: 'Gemini AI 검토',
+      verdict: REVIEW_STATUSES.includes(parsed.verdict) ? parsed.verdict : '적합(확정)',
+      recommended: CATEGORIES.includes(parsed.recommended) ? parsed.recommended : currentCat,
+      altCategory: CATEGORIES.includes(parsed.altCategory) ? parsed.altCategory : '',
+      reason: parsed.reason || '',
+      altQuestion: parsed.altQuestion || ''
+    };
+  } catch (e) {
+    const fb = evaluateCategoryLocal(currentCat, text);
+    fb.engine = '간이 키워드 점검 (AI 폴백)';
+    return fb;
+  }
+}
+
+/* ============================================================================
+ * 5. 유사 글감 감지 & 묵은 글감 추출
+ * ============================================================================ */
+function findStaleIdeas() {
+  const days = Number(state.settings.staleDays) || 14;
+  return state.ideas.filter(i => (i.status === '수집' || i.status === '숙성중') && daysBetween(i.date) >= days);
+}
+
+function findSimilarGroups() {
+  const active = state.ideas.filter(i => i.status !== '발행완료' && i.status !== '보류');
+  const tagMap = {};
+  active.forEach(idea => {
+    const tags = (idea.tags || '').split(/\s+/).filter(t => t.startsWith('#') && t.length > 1);
+    tags.forEach(t => {
+      if (!tagMap[t]) tagMap[t] = [];
+      tagMap[t].push(idea);
+    });
+  });
+  const groups = [];
+  const usedPairs = new Set();
+  Object.keys(tagMap).forEach(tag => {
+    if (tagMap[tag].length >= 2) {
+      const ids = tagMap[tag].map(x => x.id).sort();
+      const key = ids.join(',');
+      if (!usedPairs.has(key)) {
+        usedPairs.add(key);
+        groups.push({ reason: `공통 태그 ${tag}`, ideas: tagMap[tag] });
+      }
+    }
+  });
+  return groups.slice(0, 3);
+}
+
+/* ============================================================================
+ * 6. 네비게이션 및 메인 렌더링
+ * ============================================================================ */
+function setTab(tab) {
+  ui.tab = tab;
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderNav() {
+  const unreviewed = state.ideas.filter(i => i.reviewStatus === '검토전').length;
+  const writingCnt = state.columns.filter(c => c.workStatus !== '발행 완료').length;
+  const items = [
+    { id: 'ideas', ic: '📥', label: '글감 수집함', badge: unreviewed > 0 ? `미검토 ${unreviewed}` : String(state.ideas.length) },
+    { id: 'studio', ic: '✒️', label: '집필 스튜디오', badge: String(writingCnt) },
+    { id: 'archive', ic: '📚', label: '발행 아카이브', badge: String(state.archives.length) },
+    { id: 'dashboard', ic: '📊', label: '대시보드 & 시트', badge: '' }
+  ];
+
+  document.getElementById('desktopNav').innerHTML = items.map(it => `
+    <button class="nav-btn ${ui.tab === it.id ? 'active' : ''}" onclick="setTab('${it.id}')">
+      <span>${it.ic}</span>
+      <span>${it.label}</span>
+      ${it.badge ? `<span class="nav-badge">${esc(it.badge)}</span>` : ''}
+    </button>
+  `).join('');
+
+  document.getElementById('mobileNav').innerHTML = items.map(it => `
+    <button class="${ui.tab === it.id ? 'active' : ''}" onclick="setTab('${it.id}')">
+      <span class="m-ic">${it.ic}</span>
+      <span>${it.label.split(' ')[0]}</span>
+    </button>
+  `).join('');
+
+  updateSyncPill();
+}
+
+function updateSyncPill() {
+  const pill = document.getElementById('sidebarSyncStatus');
+  if (!pill) return;
+  const hasHook = Boolean((state.settings.webhookUrl || '').trim());
+  const qLen = (state.settings.offlineQueue || []).length;
+  if (!hasHook) {
+    pill.innerHTML = `<span class="dot off"></span><span>로컬 저장 (시트 미연결)</span>`;
+  } else if (qLen > 0) {
+    pill.innerHTML = `<span class="dot warn"></span><span>오프라인 대기 ${qLen}건</span>`;
+  } else {
+    const t = state.settings.lastSyncedAt ? state.settings.lastSyncedAt.slice(5, 16) : '연결됨';
+    pill.innerHTML = `<span class="dot"></span><span>시트 연동 · ${esc(t)}</span>`;
+  }
+}
+
+function render() {
+  renderNav();
+  const main = document.getElementById('appMain');
+  if (ui.tab === 'ideas') main.innerHTML = renderIdeasTab();
+  else if (ui.tab === 'studio') main.innerHTML = renderStudioTab();
+  else if (ui.tab === 'archive') main.innerHTML = renderArchiveTab();
+  else main.innerHTML = renderDashboardTab();
+}
+
+/* ============================================================================
+ * 7. TAB 1 — 글감 수집함
+ * ============================================================================ */
+function renderIdeasTab() {
+  const f = ui.ideaFilters;
+  const filtered = state.ideas.filter(i => {
+    if (f.category !== '전체' && i.category !== f.category) return false;
+    if (f.status !== '전체' && i.status !== f.status) return false;
+    if (f.review !== '전체' && i.reviewStatus !== f.review) return false;
+    if (f.tag && !(i.tags || '').includes(f.tag)) return false;
+    if (f.query) {
+      const q = f.query.toLowerCase();
+      const blob = `${i.id} ${i.summary} ${i.thought} ${i.tags} ${i.reviewMemo}`.toLowerCase();
+      if (!blob.includes(q)) return false;
+    }
+    return true;
+  });
+
+  const unreviewedCount = state.ideas.filter(i => i.reviewStatus === '검토전').length;
+  const stale = findStaleIdeas();
+  const simGroups = findSimilarGroups();
+
+  let html = `
+    <div class="page-head">
+      <div>
+        <h1 class="page-title">글감 수집함</h1>
+        <p class="page-desc">사회 소식과 첫 생각을 10초 만에 던져두고, 카테고리 검토 후 묶어서 집필 스튜디오로 넘기세요.</p>
+      </div>
+      <div class="flex-row">
+        <button class="btn btn-warn btn-sm" onclick="startSequentialReview()" ${unreviewedCount === 0 ? 'disabled' : ''}>
+          🔍 미검토 차례로 검토 (${unreviewedCount})
+        </button>
+        <button class="btn btn-sm" onclick="openBatchReviewModal()" ${unreviewedCount === 0 ? 'disabled' : ''}>
+          📋 일괄 검토 표
+        </button>
+      </div>
+    </div>
+
+    <!-- 빠른 10초 입력 바 -->
+    <div class="card" style="margin-bottom:16px;">
+      <div class="flex-between" style="margin-bottom:10px;">
+        <span style="font-weight:700;font-size:14px;color:var(--primary);">⚡ 빠른 한 줄 수집</span>
+        <span class="small">저장 후 카테고리 검토 또는 바로 집필 가능</span>
+      </div>
+      <div class="grid-3" style="margin-bottom:8px;">
+        <div>
+          <select class="select" id="qcInlineCat">
+            ${CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('')}
+          </select>
+        </div>
+        <div style="grid-column:span 2;display:flex;gap:6px;">
+          <input class="input" id="qcInlineLink" placeholder="참고 기사 링크 (선택)" />
+          ${state.settings.webhookUrl ? `<button class="btn btn-sm" onclick="fetchUrlTitle('qcInlineLink','qcInlineSummary')">제목 추출</button>` : ''}
+        </div>
+      </div>
+      <div class="grid-2" style="margin-bottom:8px;">
+        <input class="input" id="qcInlineSummary" placeholder="소식 / 이슈 한 줄 요약 (필수)" />
+        <input class="input" id="qcInlineThought" placeholder="처음 든 생각 1~2문장" />
+      </div>
+      <div class="flex-between">
+        <div class="flex-row" style="flex:1;min-width:220px;">
+          <input class="input" id="qcInlineTags" placeholder="태그 (예: #1인가구 #구독피로)" style="max-width:260px;" />
+          <select class="select" id="qcInlineInterest" style="width:92px;">
+            <option value="상">관심 상</option>
+            <option value="중" selected>관심 중</option>
+            <option value="하">관심 하</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" onclick="submitInlineIdea()">수집함에 저장</button>
+      </div>
+    </div>
+  `;
+
+  // 묵은 글감 알림 카드
+  if (stale.length > 0) {
+    html += `
+      <div class="banner banner-warm">
+        <div>
+          <strong>🕰️ 오늘 다시 볼 묵은 글감 (${stale.length}건)</strong>
+          <span style="margin-left:6px;font-size:12.5px;">${state.settings.staleDays}일 이상 수집·숙성 상태:</span>
+          <div class="mt-1" style="display:flex;flex-wrap:wrap;gap:6px;">
+            ${stale.slice(0, 4).map(s => `
+              <button class="btn btn-xs" onclick="launchStudioFromIdeas(['${esc(s.id)}'])">
+                ${esc(s.id)} · ${esc(s.summary.slice(0, 22))}… (${daysBetween(s.date)}일)
+              </button>
+            `).join('')}
+          </div>
+        </div>
+        <div class="flex-row">
+          ${[7, 14, 30].map(d => `<button class="btn btn-xs ${state.settings.staleDays === d ? 'btn-primary' : ''}" onclick="setStaleDays(${d})">${d}일</button>`).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  // 유사 글감 자동 묶기 제안
+  if (simGroups.length > 0) {
+    html += simGroups.map(g => `
+      <div class="banner banner-green">
+        <div>
+          <strong>🔗 유사 글감 묶기 제안 (${esc(g.reason)})</strong>
+          <div class="small" style="color:var(--primary);margin-top:2px;">
+            ${g.ideas.map(x => `${esc(x.id)}(${esc(x.category)}): ${esc(x.summary.slice(0, 26))}…`).join(' + ')}
+          </div>
+        </div>
+        <button class="btn btn-sm btn-primary" onclick="launchStudioFromIdeas([${g.ideas.map(x => `'${esc(x.id)}'`).join(',')}])">
+          하나의 칼럼으로 묶기
+        </button>
+      </div>
+    `).join('');
+  }
+
+  // 필터 영역
+  html += `
+    <div class="card-soft" style="margin-bottom:14px;">
+      <div class="chip-row" style="margin-bottom:8px;">
+        <span class="small" style="font-weight:700;margin-right:4px;">카테고리</span>
+        ${['전체', ...CATEGORIES].map(c => `<button class="chip ${f.category === c ? 'active' : ''}" onclick="setIdeaFilter('category','${c}')">${c}</button>`).join('')}
+      </div>
+      <div class="chip-row" style="margin-bottom:10px;">
+        <span class="small" style="font-weight:700;margin-right:4px;">검토 상태</span>
+        ${['전체', ...REVIEW_STATUSES].map(r => `<button class="chip ${f.review === r ? 'active' : ''}" onclick="setIdeaFilter('review','${r}')">${r}</button>`).join('')}
+      </div>
+      <div class="flex-between">
+        <div class="flex-row" style="flex:1;">
+          <select class="select" style="width:130px;" onchange="setIdeaFilter('status', this.value)">
+            ${['전체', ...PROGRESS_STATUSES].map(s => `<option value="${s}" ${f.status === s ? 'selected' : ''}>진행: ${s}</option>`).join('')}
+          </select>
+          <input class="input" style="max-width:280px;" placeholder="키워드·태그·메모 검색" value="${esc(f.query)}" oninput="setIdeaFilter('query', this.value)" />
+          ${f.tag ? `<button class="btn btn-xs btn-soft" onclick="setIdeaFilter('tag','')">태그 ${esc(f.tag)} ✕</button>` : ''}
+        </div>
+        <span class="small">표시 중 ${filtered.length} / 전체 ${state.ideas.length}건</span>
+      </div>
+    </div>
+  `;
+
+  // 글감 카드 목록
+  if (filtered.length === 0) {
+    html += `<div class="card" style="text-align:center;padding:42px 20px;color:var(--ink-muted);">조건에 맞는 글감이 없습니다. 상단 빠른 수집 바에서 새 소식을 기록해 보세요.</div>`;
+  } else {
+    html += filtered.map(idea => {
+      const checked = ui.selectedIdeaIds.has(idea.id);
+      const tagsHtml = (idea.tags || '').split(/\s+/).filter(Boolean).map(t =>
+        `<span class="tag-pill" onclick="setIdeaFilter('tag','${esc(t)}')">${esc(t)}</span>`
+      ).join(' ');
+      return `
+        <article class="idea-card ${checked ? 'selected' : ''}">
+          <div class="flex-between">
+            <div class="flex-row">
+              <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleSelectIdea('${esc(idea.id)}')" title="묶어서 칼럼 쓰기 선택" style="width:16px;height:16px;accent-color:var(--primary);" />
+              <span style="font-weight:700;font-size:12.5px;color:var(--ink-muted);">${esc(idea.id)}</span>
+              <span class="small">${esc(idea.date)}</span>
+              <span class="badge b-cat">${esc(idea.category)}</span>
+              <span class="badge ${getReviewBadgeClass(idea.reviewStatus)}">${esc(idea.reviewStatus)}</span>
+              ${idea.altCategory ? `<span class="badge b-muted">대안: ${esc(idea.altCategory)}</span>` : ''}
+              <span class="badge b-muted">관심 ${esc(idea.interest)}</span>
+            </div>
+            <div class="flex-row">
+              <select class="select" style="width:auto;padding:4px 8px;font-size:12px;" onchange="updateIdeaField('${esc(idea.id)}','status',this.value)">
+                ${PROGRESS_STATUSES.map(s => `<option value="${s}" ${idea.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+              </select>
+              <button class="btn btn-xs" onclick="openEditIdeaModal('${esc(idea.id)}')">편집</button>
+              <button class="btn btn-xs btn-danger" onclick="deleteIdea('${esc(idea.id)}')">삭제</button>
+            </div>
+          </div>
+
+          <div class="idea-summary">${esc(idea.summary)}</div>
+          ${idea.link ? `<div class="small" style="word-break:break-all;">🔗 <a href="${esc(idea.link)}" target="_blank" rel="noopener">${esc(idea.link)}</a></div>` : ''}
+          ${idea.thought ? `<div class="idea-thought">${esc(idea.thought)}</div>` : ''}
+          ${idea.reviewMemo ? `<div class="small" style="margin:6px 0;">📝 검토 메모: ${esc(idea.reviewMemo)}</div>` : ''}
+
+          <div class="flex-between mt-2" style="padding-top:10px;border-top:1px solid var(--bg-soft);">
+            <div class="flex-row">
+              <label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;cursor:pointer;color:${idea.notebooklm ? 'var(--primary)' : 'var(--ink-muted)'};">
+                <input type="checkbox" ${idea.notebooklm ? 'checked' : ''} onchange="updateIdeaField('${esc(idea.id)}','notebooklm',this.checked)" style="width:15px;height:15px;accent-color:var(--primary);" />
+                NotebookLM 정리
+              </label>
+              <div>${tagsHtml}</div>
+            </div>
+            <div class="flex-row">
+              <button class="btn btn-sm btn-warn" onclick="openReviewModal('${esc(idea.id)}')">카테고리 검토</button>
+              <button class="btn btn-sm btn-primary" onclick="launchStudioFromIdeas(['${esc(idea.id)}'])">✒️ 이 주제로 집필</button>
+            </div>
+          </div>
+        </article>
+      `;
+    }).join('');
+  }
+
+  if (ui.selectedIdeaIds.size > 0) {
+    const selList = state.ideas.filter(i => ui.selectedIdeaIds.has(i.id));
+    const cats = Array.from(new Set(selList.map(i => i.category)));
+    html += `
+      <div class="sticky-combine">
+        <div>
+          <strong>${selList.length}개 글감 선택됨</strong>
+          ${cats.length > 1 ? `<span style="margin-left:8px;font-size:12px;color:#FBD38D;">⚠️ 교차 카테고리(${cats.join(' + ')}) 묶음</span>` : ''}
+        </div>
+        <div class="flex-row">
+          <button class="btn btn-sm" style="background:transparent;color:#fff;border-color:#555;" onclick="clearIdeaSelection()">선택 해제</button>
+          <button class="btn btn-sm btn-accent" onclick="launchStudioFromIdeas(Array.from(ui.selectedIdeaIds))">선택 글감 묶어 집필하기 →</button>
+        </div>
+      </div>
+    `;
+  }
+
+  return html;
+}
+
+/* ============================================================================
+ * 8. TAB 2 — 집필 스튜디오 (올인원 4단계)
+ * ============================================================================ */
+function getActiveColumn() {
+  if (!state.columns.length) return null;
+  let col = state.columns.find(c => c.id === ui.activeColumnId);
+  if (!col) {
+    col = state.columns[0];
+    ui.activeColumnId = col.id;
+  }
+  return col;
+}
+
+function renderStudioTab() {
+  const col = getActiveColumn();
+  if (!col) {
+    return `
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">집필 스튜디오</h1>
+          <p class="page-desc">아직 작업 중인 칼럼이 없습니다. 새 칼럼을 시작하거나 글감 수집함에서 주제를 가져오세요.</p>
+        </div>
+        <button class="btn btn-primary" onclick="createNewColumn()">+ 새 칼럼 기획</button>
+      </div>
+    `;
+  }
+
+  const linkedIdeas = state.ideas.filter(i => col.linkedIdeaIds.includes(i.id));
+  const linkedCats = Array.from(new Set(linkedIdeas.map(i => i.category)));
+  const isCrossCat = linkedCats.length > 1;
+  const struct = getStructure(col.structureId);
+  const totalChars = getColumnChars(col);
+  const readMin = Math.max(1, Math.round(totalChars / 500));
+  const pct = Math.min(100, Math.round((totalChars / Math.max(1, col.targetLength)) * 100));
+
+  let html = `
+    <div class="page-head">
+      <div>
+        <h1 class="page-title">집필 스튜디오</h1>
+        <p class="page-desc">주제·카테고리 설정부터 6종 전개 방식, 문단별 집필, 손글씨 카드 인쇄, 퇴고·발행까지 한 흐름으로 완성합니다.</p>
+      </div>
+      <div class="flex-row">
+        <select class="select" style="width:auto;max-width:290px;font-weight:600;" onchange="selectActiveColumn(this.value)">
+          ${state.columns.map(c => `<option value="${esc(c.id)}" ${c.id === col.id ? 'selected' : ''}>${esc(c.id)} · ${esc((c.title || '제목 없음').slice(0, 26))}</option>`).join('')}
+        </select>
+        <button class="btn btn-primary btn-sm" onclick="createNewColumn()">+ 새 칼럼</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteActiveColumn()">삭제</button>
+      </div>
+    </div>
+  `;
+
+  // 연결된 글감 참고 패널
+  if (linkedIdeas.length > 0) {
+    html += `
+      <div class="card-soft" style="margin-bottom:14px;">
+        <div class="flex-between" style="margin-bottom:8px;">
+          <div class="flex-row">
+            <strong style="font-size:13.5px;color:var(--primary);">📎 연결된 글감 (${linkedIdeas.length}건)</strong>
+            <span class="badge ${getReviewBadgeClass(col.reviewStatus)}">각도: ${esc(col.reviewStatus)}</span>
+          </div>
+          <button class="btn btn-xs btn-warn" onclick="openColumnAngleReviewModal()">각도·카테고리 재검토</button>
+        </div>
+        ${isCrossCat ? `<div class="banner banner-accent" style="margin-bottom:8px;padding:8px 12px;font-size:12.5px;">⚠️ 서로 다른 카테고리(${linkedCats.join(' + ')}) 글감이 묶였습니다. 이 칼럼의 중심 시선(주 카테고리)을 확정해 두면 논지가 선명해집니다.</div>` : ''}
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          ${linkedIdeas.map(i => `
+            <div style="background:#fff;border:1px solid var(--border);border-radius:9px;padding:9px 12px;font-size:13px;">
+              <div class="flex-between">
+                <div><strong>${esc(i.id)}</strong> <span class="badge b-cat">${esc(i.category)}</span> ${esc(i.summary)}</div>
+                ${i.link ? `<a href="${esc(i.link)}" target="_blank" rel="noopener" class="small">원문 ↗</a>` : ''}
+              </div>
+              ${i.thought ? `<div class="small" style="margin-top:4px;color:var(--ink);">💭 ${esc(i.thought)}</div>` : ''}
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  // 4단계 서브 스텝퍼
+  const steps = [
+    { n: 1, t: '1. 주제·메타' },
+    { n: 2, t: '2. 전개 방식' },
+    { n: 3, t: `3. 집필 (${totalChars.toLocaleString()}자)` },
+    { n: 4, t: '4. 퇴고·발행' }
+  ];
+  html += `
+    <div class="stepper">
+      ${steps.map(s => `
+        <button class="step-btn ${ui.studioStep === s.n ? 'active' : ''}" onclick="setStudioStep(${s.n})">
+          <span class="step-num">STEP 0${s.n}</span>
+          <span class="step-lbl">${s.t}</span>
+        </button>
+      `).join('')}
+    </div>
+  `;
+
+  // STEP 1: 주제·메타 설정
+  if (ui.studioStep === 1) {
+    const seriesList = getAllSeriesIds();
+    html += `
+      <div class="card">
+        <div class="flex-between" style="margin-bottom:14px;">
+          <h2 class="section-title" style="margin:0;">① 주제와 칼럼 설계 정보</h2>
+          <button class="btn btn-xs btn-warn" onclick="openColumnAngleReviewModal()">카테고리 적합성 점검</button>
+        </div>
+
+        <div style="margin-bottom:12px;">
+          <label class="field-label">가제 (임시 제목)</label>
+          <input class="input" value="${esc(col.title)}" oninput="updateCol('title', this.value)" placeholder="독자의 시선을 붙잡는 임시 제목을 적어보세요" />
+        </div>
+
+        <div style="margin-bottom:14px;">
+          <label class="field-label">핵심 한 줄 메시지 (이 글에서 끝내 전하고 싶은 단 하나의 생각)</label>
+          <input class="input" value="${esc(col.coreMessage)}" oninput="updateCol('coreMessage', this.value)" placeholder="예: 편리함을 샀던 구독이 고정비 피로감이 될 때, 해지할 용기가 필요하다." />
+        </div>
+
+        <div class="grid-3" style="margin-bottom:12px;">
+          <div>
+            <label class="field-label">주 카테고리</label>
+            <select class="select" onchange="updateCol('category', this.value, true)">
+              ${CATEGORIES.map(c => `<option value="${c}" ${col.category === c ? 'selected' : ''}>${c}</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label class="field-label">템플릿 유형</label>
+            <select class="select" onchange="onChangeTemplateType(this.value)">
+              ${TEMPLATE_TYPES.map(t => `<option value="${t}" ${col.templateType === t ? 'selected' : ''}>${t}</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label class="field-label">시리즈 ID (연작 묶음)</label>
+            <input class="input" list="seriesDatalist" value="${esc(col.seriesId)}" oninput="updateCol('seriesId', this.value)" placeholder="예: SER-001" />
+            <datalist id="seriesDatalist">${seriesList.map(s => `<option value="${esc(s)}">`).join('')}</datalist>
+          </div>
+        </div>
+
+        <div class="grid-4" style="margin-bottom:14px;">
+          <div>
+            <label class="field-label">목표 분량 (자)</label>
+            <select class="select" onchange="updateCol('targetLength', Number(this.value), true)">
+              ${[1200, 1800, 2000, 2200, 2500, 3000].map(n => `<option value="${n}" ${col.targetLength === n ? 'selected' : ''}>약 ${n.toLocaleString()}자</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label class="field-label">어조 / 톤</label>
+            <select class="select" onchange="updateCol('tone', this.value)">
+              ${TONES.map(t => `<option value="${t}" ${col.tone === t ? 'selected' : ''}>${t}</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label class="field-label">초안 작성 방식</label>
+            <select class="select" onchange="updateCol('draftMethod', this.value)">
+              ${DRAFT_METHODS.map(m => `<option value="${m}" ${col.draftMethod === m ? 'selected' : ''}>${m}</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label class="field-label">작업 상태</label>
+            <select class="select" onchange="updateCol('workStatus', this.value, true)">
+              ${WORK_STATUSES.map(w => `<option value="${w}" ${col.workStatus === w ? 'selected' : ''}>${w}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+
+        <div class="card-soft" style="font-size:13px;">
+          <strong>💡 '${esc(col.category)}' 카테고리 핵심 관점:</strong>
+          ${esc(CATEGORY_CRITERIA[col.category].desc)}<br/>
+          <span style="color:var(--primary);">추천 질문: ${esc(CATEGORY_CRITERIA[col.category].angleQ)}</span>
+        </div>
+
+        <div class="flex-between mt-3">
+          <span class="small">연결 글감 ID: ${col.linkedIdeaIds.length ? esc(col.linkedIdeaIds.join(', ')) : '(직접 기획)'}</span>
+          <button class="btn btn-primary" onclick="setStudioStep(2)">다음: 전개 방식 선택 →</button>
+        </div>
+      </div>
+    `;
+  }
+
+  // STEP 2: 전개 방식 선택 (6종)
+  else if (ui.studioStep === 2) {
+    html += `
+      <div class="card">
+        <div class="flex-between" style="margin-bottom:14px;">
+          <div>
+            <h2 class="section-title" style="margin:0;">② 전개 방식 선택 (6가지 템플릿)</h2>
+            <p class="small" style="margin:2px 0 0;">현재 <strong>${esc(col.category)} · ${esc(col.templateType)}</strong>에 어울리는 방식에 ★ 추천 배지가 표시됩니다. 전개 방식을 바꿔도 이미 쓴 내용은 유지됩니다.</p>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          ${STRUCTURES.map(st => {
+            const isRec = (col.templateType === 'OTT/콘텐츠 리뷰' && st.id === 'ott_review')
+              || (col.templateType !== 'OTT/콘텐츠 리뷰' && st.recommendFor.includes(col.category));
+            const isActive = col.structureId === st.id;
+            return `
+              <div class="struct-card ${isActive ? 'active' : ''}" onclick="selectStructure('${st.id}')">
+                <div class="flex-between">
+                  <strong style="font-size:15px;">${esc(st.name)}</strong>
+                  ${isRec ? `<span class="badge b-accent">★ 추천</span>` : ''}
+                </div>
+                <div class="small" style="margin-top:4px;">${esc(st.desc)}</div>
+                <ol class="struct-steps">
+                  ${st.sections.map(sec => `<li>${esc(sec.title)} (${Math.round(col.targetLength * sec.ratio)}자)</li>`).join('')}
+                </ol>
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        <div class="flex-between mt-3">
+          <button class="btn" onclick="setStudioStep(1)">← 이전</button>
+          <button class="btn btn-primary" onclick="setStudioStep(3)">선택한 구조로 집필 시작 →</button>
+        </div>
+      </div>
+    `;
+  }
+
+  // STEP 3: 문단별 집필 & 매거진 미리보기
+  else if (ui.studioStep === 3) {
+    html += `
+      <div class="card" style="margin-bottom:14px;">
+        <div class="flex-between">
+          <div>
+            <div style="font-weight:700;font-size:14.5px;">${esc(col.title || '제목 없는 칼럼')}</div>
+            <div class="small">구조: ${esc(struct.name)} · 현재 <strong style="color:var(--primary);">${totalChars.toLocaleString()}자</strong> / 목표 ${col.targetLength.toLocaleString()}자 (${pct}%, 읽기 약 ${readMin}분)</div>
+          </div>
+          <div class="flex-row">
+            <button class="btn btn-sm ${ui.showPreview ? 'btn-primary' : ''}" onclick="togglePreview()">${ui.showPreview ? '✏️ 편집 화면' : '📖 합본 미리보기'}</button>
+            <button class="btn btn-sm btn-soft" onclick="openNotebookLMPresetModal()">📚 NotebookLM 자료팩</button>
+            <button class="btn btn-sm" onclick="openPrintModal()">🖨️ A5/B5 손글씨 카드</button>
+          </div>
+        </div>
+        <div class="progress-bar mt-1"><div class="progress-fill ${pct >= 90 ? '' : 'accent'}" style="width:${pct}%"></div></div>
+      </div>
+    `;
+
+    if (ui.showPreview) {
+      html += `
+        <div class="magazine-preview">
+          <div class="flex-row" style="margin-bottom:10px;font-family:var(--font-sans);">
+            <span class="badge b-primary">${esc(col.category)}</span>
+            <span class="badge b-cat">${esc(col.templateType)}</span>
+            ${col.seriesId ? `<span class="badge b-muted">${esc(col.seriesId)}</span>` : ''}
+          </div>
+          <h2>${esc(col.title || '제목 없음')}</h2>
+          ${col.coreMessage ? `<div class="lead-msg">${esc(col.coreMessage)}</div>` : ''}
+          ${struct.sections.map(sec => {
+            const body = (col[sec.key] || '').trim();
+            return body ? `<p>${esc(body)}</p>` : `<p style="color:var(--ink-light);font-style:italic;">[${esc(sec.title)} — 아직 작성되지 않았습니다]</p>`;
+          }).join('')}
+        </div>
+      `;
+    } else {
+      html += struct.sections.map((sec, idx) => {
+        const val = col[sec.key] || '';
+        const secLen = val.replace(/\s/g, '').length;
+        const secTarget = Math.round(col.targetLength * sec.ratio);
+        const secPct = Math.min(100, Math.round((secLen / Math.max(1, secTarget)) * 100));
+        return `
+          <div class="editor-block">
+            <div class="flex-between" style="margin-bottom:6px;">
+              <strong style="font-size:14.5px;color:var(--primary);">${esc(sec.title)}</strong>
+              <span class="small" id="len_${sec.key}">${secLen.toLocaleString()} / 권장 ${secTarget.toLocaleString()}자</span>
+            </div>
+            <div class="small" style="margin-bottom:8px;">💡 ${esc(sec.guide)}</div>
+            <div class="chip-row" style="margin-bottom:8px;">
+              <span class="small" style="font-weight:600;">문장 스타터:</span>
+              ${sec.starters.map((st, si) => `<button class="starter-btn" onclick="insertStarter('${sec.key}', ${idx}, ${si})">+ ${esc(st.slice(0, 22))}…</button>`).join('')}
+            </div>
+            <textarea class="textarea" rows="5" id="ta_${sec.key}" oninput="updateSectionText('${sec.key}', this.value, ${secTarget})" placeholder="${esc(sec.title)} 내용을 자유롭게 작성하세요...">${esc(val)}</textarea>
+            <div class="progress-bar mt-1"><div class="progress-fill" id="bar_${sec.key}" style="width:${secPct}%"></div></div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    html += `
+      <div class="flex-between mt-2">
+        <button class="btn" onclick="setStudioStep(2)">← 전개 방식</button>
+        <button class="btn btn-primary" onclick="setStudioStep(4)">다음: 퇴고 &amp; 발행 →</button>
+      </div>
+    `;
+  }
+
+  // STEP 4: 퇴고 & 발행 내보내기
+  else {
+    const catChecks = CATEGORY_CRITERIA[col.category]?.checklist || [];
+    const allChecks = [...COMMON_CHECKLIST, ...catChecks.map(c => `[${col.category}] ${c}`)];
+    const doneCnt = allChecks.filter((_, idx) => Boolean(col.checklist?.[idx])).length;
+
+    html += `
+      <div class="grid-2">
+        <div class="card">
+          <div class="flex-between" style="margin-bottom:10px;">
+            <h2 class="section-title" style="margin:0;">✅ 퇴고 체크리스트 (${doneCnt}/${allChecks.length})</h2>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            ${allChecks.map((item, idx) => `
+              <label style="display:flex;align-items:flex-start;gap:8px;font-size:13.5px;cursor:pointer;padding:7px 9px;border-radius:8px;background:${col.checklist?.[idx] ? 'var(--primary-soft)' : 'var(--bg)'};">
+                <input type="checkbox" ${col.checklist?.[idx] ? 'checked' : ''} onchange="toggleColCheck(${idx}, this.checked)" style="margin-top:3px;width:15px;height:15px;accent-color:var(--primary);" />
+                <span>${esc(item)}</span>
+              </label>
+            `).join('')}
+          </div>
+          <div class="mt-2">
+            <label class="field-label">검토 · 퇴고 메모 (시트 O열 동기화)</label>
+            <textarea class="textarea" rows="3" oninput="updateCol('reviewMemo', this.value)" placeholder="교정 포인트, 추가 확인할 출처, 퇴고 메모">${esc(col.reviewMemo)}</textarea>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title">🚀 내보내기 &amp; 발행 등록</h2>
+          <div class="card-soft" style="margin-bottom:12px;font-size:13px;">
+            <div><strong>제목:</strong> ${esc(col.title || '(미입력)')}</div>
+            <div><strong>분량:</strong> ${totalChars.toLocaleString()}자 (읽기 약 ${readMin}분) · <strong>상태:</strong> ${esc(col.workStatus)}</div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <button class="btn btn-soft" onclick="copyProofreadPrompt()">📚 NotebookLM 교정·팩트체크 프롬프트 복사</button>
+            <button class="btn" onclick="copyPlainArticle()">📋 블로그용 완성 텍스트 복사</button>
+            <button class="btn" onclick="downloadArticleMarkdown()">⬇️ 마크다운(.md) 원고 다운로드</button>
+            <button class="btn" onclick="copySheetSummaryRow()">📊 구글 시트 기록용 요약 복사</button>
+            <button class="btn btn-accent" style="margin-top:6px;padding:12px;" onclick="openPublishModal()">✨ 발행 아카이브에 원클릭 등록</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex-between mt-3">
+        <button class="btn" onclick="setStudioStep(3)">← 집필 화면</button>
+        <button class="btn btn-sm" onclick="setTab('archive')">발행 아카이브 보러가기 →</button>
+      </div>
+    `;
+  }
+
+  return html;
+}
+
+/* ============================================================================
+ * 9. TAB 3 — 발행 아카이브
+ * ============================================================================ */
+function renderArchiveTab() {
+  const f = ui.archiveFilters;
+  const seriesList = getAllSeriesIds();
+  const filtered = state.archives.filter(a => {
+    if (f.category !== '전체' && a.category !== f.category) return false;
+    if (f.series !== '전체' && a.seriesId !== f.series) return false;
+    if (f.channel !== '전체' && a.channel !== f.channel) return false;
+    if (f.query) {
+      const q = f.query.toLowerCase();
+      if (!`${a.title} ${a.summary} ${a.memo} ${a.followUpTopic} ${a.seriesId}`.toLowerCase().includes(q)) return false;
+    }
+    return true;
+  });
+
+  let html = `
+    <div class="page-head">
+      <div>
+        <h1 class="page-title">발행 아카이브</h1>
+        <p class="page-desc">발행한 칼럼과 독자 반응을 누적하고, 파생 후속 주제를 원클릭으로 글감 수집함에 되돌려 연재를 이어갑니다.</p>
+      </div>
+      <button class="btn btn-primary" onclick="openArchiveEditModal()">+ 발행 기록 직접 추가</button>
+    </div>
+
+    <div class="card-soft" style="margin-bottom:14px;">
+      <div class="flex-row">
+        <select class="select" style="width:130px;" onchange="setArchiveFilter('category', this.value)">
+          ${['전체', ...CATEGORIES].map(c => `<option value="${c}" ${f.category === c ? 'selected' : ''}>카테고리: ${c}</option>`).join('')}
+        </select>
+        <select class="select" style="width:135px;" onchange="setArchiveFilter('series', this.value)">
+          <option value="전체">시리즈: 전체</option>
+          ${seriesList.map(s => `<option value="${esc(s)}" ${f.series === s ? 'selected' : ''}>${esc(s)}</option>`).join('')}
+        </select>
+        <select class="select" style="width:130px;" onchange="setArchiveFilter('channel', this.value)">
+          ${['전체', ...CHANNELS].map(c => `<option value="${c}" ${f.channel === c ? 'selected' : ''}>채널: ${c}</option>`).join('')}
+        </select>
+        <input class="input" style="max-width:260px;" placeholder="제목·회고·후속 주제 검색" value="${esc(f.query)}" oninput="setArchiveFilter('query', this.value)" />
+      </div>
+    </div>
+  `;
+
+  if (filtered.length === 0) {
+    html += `<div class="card" style="text-align:center;padding:40px;color:var(--ink-muted);">발행 기록이 없습니다.</div>`;
+    return html;
+  }
+
+  html += filtered.map(a => `
+    <article class="card">
+      <div class="flex-between">
+        <div class="flex-row">
+          <span class="badge b-primary">${esc(a.id)}</span>
+          <span class="badge b-cat">${esc(a.category)}</span>
+          <span class="badge b-muted">${esc(a.channel)}</span>
+          ${a.seriesId ? `<span class="badge b-accent">${esc(a.seriesId)}</span>` : ''}
+          <span class="small">${esc(a.date)} · ${(a.length || 0).toLocaleString()}자</span>
+        </div>
+        <div class="flex-row">
+          <button class="btn btn-xs" onclick="openArchiveEditModal('${esc(a.id)}')">편집</button>
+          <button class="btn btn-xs btn-danger" onclick="deleteArchive('${esc(a.id)}')">삭제</button>
+        </div>
+      </div>
+
+      <h3 style="font-family:var(--font-serif);font-size:18px;margin:10px 0 6px;">
+        ${a.link ? `<a href="${esc(a.link)}" target="_blank" rel="noopener" style="color:var(--ink);">${esc(a.title)} ↗</a>` : esc(a.title)}
+      </h3>
+      ${a.summary ? `<p style="margin:0 0 8px;font-size:14px;">${esc(a.summary)}</p>` : ''}
+      ${a.memo ? `<div class="idea-thought" style="border-left-color:var(--primary);">💬 회고: ${esc(a.memo)}</div>` : ''}
+
+      ${a.followUpTopic ? `
+        <div class="flex-between mt-2" style="padding:10px 12px;background:var(--bg);border-radius:10px;">
+          <div style="font-size:13px;"><strong>🌱 파생 후속 주제:</strong> ${esc(a.followUpTopic)}</div>
+          <button class="btn btn-xs btn-primary" onclick="recycleFollowUp('${esc(a.id)}')">+ 글감 수집함에 등록</button>
+        </div>
+      ` : ''}
+    </article>
+  `).join('');
+
+  return html;
+}
+
+/* ============================================================================
+ * 10. TAB 4 — 대시보드 & 시트·PWA
+ * ============================================================================ */
+function renderDashboardTab() {
+  const totalIdeas = state.ideas.length;
+  const activeIdeas = state.ideas.filter(i => ['숙성중', '설계중', '초안작성'].includes(i.status)).length;
+  const unreviewed = state.ideas.filter(i => i.reviewStatus === '검토전').length;
+  const writingCols = state.columns.filter(c => c.workStatus !== '발행 완료').length;
+  const totalPub = state.archives.length;
+  const convRate = totalIdeas > 0 ? ((totalPub / totalIdeas) * 100).toFixed(1) : '0.0';
+  const totalChars = state.archives.reduce((sum, a) => sum + (Number(a.length) || 0), 0);
+  const learnedCount = Object.values(state.learnedKeywords || {}).reduce((s, d) => s + Object.keys(d).length, 0);
+
+  return `
+    <div class="page-head">
+      <div>
+        <h1 class="page-title">현황 대시보드 &amp; 시트 연동</h1>
+        <p class="page-desc">글감 전환율(Funnel)을 확인하고, 구글 시트 v2·news_radar.py CSV·Apps Script 양방향 동기화를 관리합니다.</p>
+      </div>
+      <button class="btn btn-danger btn-sm" onclick="clearSampleData()">🧹 예시 데이터 일괄 삭제</button>
+    </div>
+
+    <!-- 7종 KPI -->
+    <div class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-label">총 수집 글감</div><div class="kpi-val">${totalIdeas}</div></div>
+      <div class="kpi-card"><div class="kpi-label">숙성·진행 중</div><div class="kpi-val">${activeIdeas}</div></div>
+      <div class="kpi-card"><div class="kpi-label">미검토 글감</div><div class="kpi-val" style="color:${unreviewed > 0 ? 'var(--accent)' : 'var(--primary)'};">${unreviewed}</div></div>
+      <div class="kpi-card"><div class="kpi-label">설계 중인 칼럼</div><div class="kpi-val">${writingCols}</div></div>
+      <div class="kpi-card accent"><div class="kpi-label">총 발행 칼럼</div><div class="kpi-val">${totalPub}</div></div>
+      <div class="kpi-card accent"><div class="kpi-label">전체 발행 전환율</div><div class="kpi-val">${convRate}%</div></div>
+      <div class="kpi-card"><div class="kpi-label">누적 발행 글자 수</div><div class="kpi-val">${totalChars.toLocaleString()}</div></div>
+    </div>
+
+    <!-- 상태별 + 검토 현황 -->
+    <div class="grid-2" style="margin-bottom:14px;">
+      <div class="card">
+        <h2 class="section-title">📌 진행 상태별 글감 분포</h2>
+        ${PROGRESS_STATUSES.map(st => {
+          const cnt = state.ideas.filter(i => i.status === st).length;
+          const pct = totalIdeas ? Math.round((cnt / totalIdeas) * 100) : 0;
+          return `
+            <div style="margin-bottom:9px;">
+              <div class="flex-between small"><span>${st}</span><strong>${cnt}건 (${pct}%)</strong></div>
+              <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">🔍 카테고리 검토 현황</h2>
+        ${REVIEW_STATUSES.map(rs => {
+          const cnt = state.ideas.filter(i => i.reviewStatus === rs).length;
+          const pct = totalIdeas ? Math.round((cnt / totalIdeas) * 100) : 0;
+          return `
+            <div style="margin-bottom:10px;">
+              <div class="flex-between small"><span>${rs}</span><strong>${cnt}건 (${pct}%)</strong></div>
+              <div class="progress-bar"><div class="progress-fill ${rs === '검토전' || rs === '변경필요' ? 'accent' : ''}" style="width:${pct}%"></div></div>
+            </div>
+          `;
+        }).join('')}
+        <div class="small mt-2">내 수정 이력 학습 키워드: <strong>${learnedCount}개</strong>
+          ${learnedCount > 0 ? `<button class="btn btn-xs" style="margin-left:8px;" onclick="resetLearnedKeywords()">사전 초기화</button>` : ''}
+        </div>
+      </div>
+    </div>
+
+    <!-- 카테고리별 전환율 Funnel -->
+    <div class="card" style="margin-bottom:14px;">
+      <h2 class="section-title">📈 카테고리별 수집 → 설계 → 발행 전환율 (Funnel)</h2>
+      <div style="overflow-x:auto;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>카테고리</th>
+              <th class="num">수집 글감</th>
+              <th class="num">설계 칼럼</th>
+              <th class="num">발행 칼럼</th>
+              <th class="num">발행 전환율</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${CATEGORIES.map(c => {
+              const iCnt = state.ideas.filter(i => i.category === c).length;
+              const cCnt = state.columns.filter(x => x.category === c).length;
+              const aCnt = state.archives.filter(a => a.category === c).length;
+              const rate = iCnt > 0 ? ((aCnt / iCnt) * 100).toFixed(1) + '%' : '0.0%';
+              return `<tr><td><strong>${c}</strong></td><td class="num">${iCnt}</td><td class="num">${cCnt}</td><td class="num">${aCnt}</td><td class="num" style="color:var(--primary);font-weight:700;">${rate}</td></tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 데이터 연동: news_radar CSV + 구글 시트 v2 CSV + JSON -->
+    <div class="grid-2" style="margin-bottom:14px;">
+      <div class="card">
+        <h2 class="section-title">📂 CSV 가져오기 / 내보내기 (시트 v2 100% 일치)</h2>
+        <div style="margin-bottom:12px;">
+          <label class="field-label">news_radar.py 13열 CSV 가져오기 (중복 자동 제외)</label>
+          <input type="file" accept=".csv,text/csv" onchange="importRadarCsv(this)" class="input" />
+        </div>
+        <div class="field-label">구글 시트 '시사 글감 뱅크' v2 업로드용 CSV 다운로드 (UTF-8 BOM)</div>
+        <div class="flex-row" style="margin-bottom:14px;">
+          <button class="btn btn-sm btn-soft" onclick="exportIdeasCsv()">글감 수집함 (13열)</button>
+          <button class="btn btn-sm btn-soft" onclick="exportColumnsCsv()">설계 보드 (15열)</button>
+          <button class="btn btn-sm btn-soft" onclick="exportArchivesCsv()">발행 아카이브 (12열)</button>
+        </div>
+        <div class="field-label">전체 JSON 백업 / 복원 (구버전 자동 마이그레이션)</div>
+        <div class="flex-row">
+          <button class="btn btn-sm" onclick="exportJsonBackup()">⬇️ JSON 백업</button>
+          <label class="btn btn-sm" style="cursor:pointer;">
+            ⬆️ JSON 복원
+            <input type="file" accept=".json,application/json" onchange="importJsonBackup(this)" style="display:none;" />
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">☁️ 구글 시트 Apps Script 양방향 동기화</h2>
+        <label class="field-label">Apps Script 웹 앱 URL (배포 후 붙여넣기)</label>
+        <input class="input" value="${esc(state.settings.webhookUrl)}" oninput="updateSetting('webhookUrl', this.value)" placeholder="https://script.google.com/macros/s/.../exec" />
+        <div class="flex-row mt-2">
+          <button class="btn btn-sm btn-primary" onclick="syncPushToSheet()">⬆️ 시트로 보내기 (Push)</button>
+          <button class="btn btn-sm btn-soft" onclick="syncPullFromSheet()">⬇️ 시트에서 불러오기 (Pull)</button>
+          <button class="btn btn-sm" onclick="openAppsScriptModal()">📜 Apps Script v2 코드</button>
+        </div>
+        <div class="small mt-1">
+          오프라인 대기 큐: <strong>${(state.settings.offlineQueue || []).length}건</strong>
+          ${state.settings.lastSyncedAt ? ` · 최근 동기화: ${esc(state.settings.lastSyncedAt)}` : ''}
+        </div>
+
+        <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" />
+        <label class="field-label">Gemini AI 카테고리 검토 API 키 (선택 · 내 브라우저에만 저장)</label>
+        <input type="password" class="input" value="${esc(state.settings.geminiApiKey)}" oninput="updateSetting('geminiApiKey', this.value)" placeholder="비워두면 오프라인 학습 키워드 엔진으로 즉시 작동" />
+      </div>
+    </div>
+
+    <!-- PWA 상태 -->
+    <div class="card">
+      <div class="flex-between">
+        <div>
+          <h2 class="section-title" style="margin:0;">📱 스마트폰 PWA &amp; 공유 받기 상태</h2>
+          <p class="small" style="margin:4px 0 0;">이 ZIP 패키지를 GitHub Pages 또는 Netlify Drop에 올리면 홈 화면 설치와 뉴스 앱 공유(Share Target)가 바로 동작합니다.</p>
+        </div>
+        <button class="btn btn-sm" onclick="testShareTarget()">공유 받기 시뮬레이션</button>
+      </div>
+    </div>
+  `;
+}
+
+/* ============================================================================
+ * 11. 글감 수집함 액션 & 모달
+ * ============================================================================ */
+function setIdeaFilter(key, val) { ui.ideaFilters[key] = val; render(); }
+function setArchiveFilter(key, val) { ui.archiveFilters[key] = val; render(); }
+function setStaleDays(d) { state.settings.staleDays = d; saveState(); render(); }
+
+function toggleSelectIdea(id) {
+  if (ui.selectedIdeaIds.has(id)) ui.selectedIdeaIds.delete(id);
+  else ui.selectedIdeaIds.add(id);
+  render();
+}
+function clearIdeaSelection() { ui.selectedIdeaIds.clear(); render(); }
+
+function updateIdeaField(id, field, val) {
+  const idea = state.ideas.find(i => i.id === id);
+  if (!idea) return;
+  idea[field] = val;
+  saveState(true);
+  render();
+}
+
+function submitInlineIdea() {
+  const summary = document.getElementById('qcInlineSummary').value.trim();
+  if (!summary) { showToast('소식/이슈 요약을 입력해 주세요.'); return; }
+  const idea = normalizeIdea({
+    id: nextId('IDEA', state.ideas),
+    date: todayStr(),
+    category: document.getElementById('qcInlineCat').value,
+    summary,
+    link: document.getElementById('qcInlineLink').value.trim(),
+    thought: document.getElementById('qcInlineThought').value.trim(),
+    tags: document.getElementById('qcInlineTags').value.trim(),
+    interest: document.getElementById('qcInlineInterest').value,
+    status: '수집',
+    notebooklm: false,
+    reviewStatus: '검토전'
+  });
+  state.ideas.unshift(idea);
+  saveState(true);
+  render();
+  showToast(`${idea.id} 글감이 수집함에 저장되었습니다.`);
+}
+
+function openQuickCaptureModal(prefill = {}) {
+  openModal(`
+    <div class="modal-head">
+      <h3 class="modal-title">⚡ 10초 빠른 글감 캡처</h3>
+      <button class="btn btn-xs" onclick="closeModal()">닫기</button>
+    </div>
+    <div class="grid-2" style="margin-bottom:10px;">
+      <div>
+        <label class="field-label">카테고리</label>
+        <select class="select" id="mIdeaCat">${CATEGORIES.map(c => `<option value="${c}" ${prefill.category === c ? 'selected' : ''}>${c}</option>`).join('')}</select>
+      </div>
+      <div>
+        <label class="field-label">관심도</label>
+        <select class="select" id="mIdeaInt"><option value="상">상</option><option value="중" selected>중</option><option value="하">하</option></select>
+      </div>
+    </div>
+    <div style="margin-bottom:10px;">
+      <label class="field-label">참고 링크</label>
+      <div style="display:flex;gap:6px;">
+        <input class="input" id="mIdeaLink" value="${esc(prefill.link || '')}" placeholder="https://..." />
+        ${state.settings.webhookUrl ? `<button class="btn btn-sm" onclick="fetchUrlTitle('mIdeaLink','mIdeaSummary')">제목 추출</button>` : ''}
+      </div>
+    </div>
+    <div style="margin-bottom:10px;">
+      <label class="field-label">소식 / 이슈 요약 *</label>
+      <textarea class="textarea" rows="2" id="mIdeaSummary" placeholder="어떤 소식이 눈에 띄었나요?">${esc(prefill.summary || '')}</textarea>
+    </div>
+    <div style="margin-bottom:10px;">
+      <label class="field-label">처음 든 생각 (1~2문장)</label>
+      <textarea class="textarea" rows="3" id="mIdeaThought" placeholder="이 소식에서 떠오른 질문이나 느낌">${esc(prefill.thought || '')}</textarea>
+    </div>
+    <div style="margin-bottom:14px;">
+      <label class="field-label">묶음 / 연관 태그</label>
+      <input class="input" id="mIdeaTags" value="${esc(prefill.tags || '')}" placeholder="#키워드1 #키워드2" />
+    </div>
+    <div class="flex-between">
+      <button class="btn" onclick="closeModal()">취소</button>
+      <button class="btn btn-primary" onclick="saveQuickCaptureModal()">수집함에 저장</button>
+    </div>
+  `);
+}
+
+function saveQuickCaptureModal() {
+  const summary = document.getElementById('mIdeaSummary').value.trim();
+  if (!summary) { showToast('소식/이슈 요약을 입력해 주세요.'); return; }
+  const idea = normalizeIdea({
+    id: nextId('IDEA', state.ideas),
+    date: todayStr(),
+    category: document.getElementById('mIdeaCat').value,
+    summary,
+    link: document.getElementById('mIdeaLink').value.trim(),
+    thought: document.getElementById('mIdeaThought').value.trim(),
+    tags: document.getElementById('mIdeaTags').value.trim(),
+    interest: document.getElementById('mIdeaInt').value,
+    status: '수집',
+    reviewStatus: '검토전'
+  });
+  state.ideas.unshift(idea);
+  saveState(true);
+  closeModal();
+  ui.tab = 'ideas';
+  render();
+  showToast(`${idea.id} 저장 완료!`);
+}
+
+function openEditIdeaModal(id) {
+  const idea = state.ideas.find(i => i.id === id);
+  if (!idea) return;
+  openModal(`
+    <div class="modal-head">
+      <h3 class="modal-title">글감 편집 (${esc(idea.id)})</h3>
+      <button class="btn btn-xs" onclick="closeModal()">닫기</button>
+    </div>
+    <div class="grid-3" style="margin-bottom:10px;">
+      <div><label class="field-label">수집일</label><input type="date" class="input" id="eDate" value="${esc(idea.date)}" /></div>
+      <div><label class="field-label">카테고리</label><select class="select" id="eCat">${CATEGORIES.map(c => `<option ${idea.category === c ? 'selected' : ''}>${c}</option>`).join('')}</select></div>
+      <div><label class="field-label">관심도</label><select class="select" id="eInt">${['상','중','하'].map(x => `<option ${idea.interest === x ? 'selected' : ''}>${x}</option>`).join('')}</select></div>
+    </div>
+    <div style="margin-bottom:10px;"><label class="field-label">소식/이슈 요약</label><textarea class="textarea" rows="2" id="eSummary">${esc(idea.summary)}</textarea></div>
+    <div style="margin-bottom:10px;"><label class="field-label">참고 링크</label><input class="input" id="eLink" value="${esc(idea.link)}" /></div>
+    <div style="margin-bottom:10px;"><label class="field-label">처음 든 생각</label><textarea class="textarea" rows="3" id="eThought">${esc(idea.thought)}</textarea></div>
+    <div class="grid-2" style="margin-bottom:10px;">
+      <div><label class="field-label">묶음/연관 태그</label><input class="input" id="eTags" value="${esc(idea.tags)}" /></div>
+      <div><label class="field-label">검토 메모</label><input class="input" id="eMemo" value="${esc(idea.reviewMemo)}" /></div>
+    </div>
+    <div class="flex-between mt-2">
+      <button class="btn" onclick="closeModal()">취소</button>
+      <button class="btn btn-primary" onclick="saveEditIdea('${esc(idea.id)}')">변경 저장</button>
+    </div>
+  `);
+}
+
+function saveEditIdea(id) {
+  const idea = state.ideas.find(i => i.id === id);
+  if (!idea) return;
+  idea.date = document.getElementById('eDate').value || idea.date;
+  idea.category = document.getElementById('eCat').value;
+  idea.interest = document.getElementById('eInt').value;
+  idea.summary = document.getElementById('eSummary').value.trim();
+  idea.link = document.getElementById('eLink').value.trim();
+  idea.thought = document.getElementById('eThought').value.trim();
+  idea.tags = document.getElementById('eTags').value.trim();
+  idea.reviewMemo = document.getElementById('eMemo').value.trim();
+  saveState(true);
+  closeModal();
+  render();
+  showToast('글감을 수정했습니다.');
+}
+
+function deleteIdea(id) {
+  if (!confirm(`${id} 글감을 삭제할까요?`)) return;
+  state.ideas = state.ideas.filter(i => i.id !== id);
+  ui.selectedIdeaIds.delete(id);
+  saveState(true);
+  render();
+  showToast('글감을 삭제했습니다.');
+}
+
+/* ============================================================================
+ * 12. 카테고리 적합성 검토 모달 (개별 / 차례로 / 일괄 / 칼럼 각도 재검토)
+ * ============================================================================ */
+function startSequentialReview() {
+  const queue = state.ideas.filter(i => i.reviewStatus === '검토전').map(i => i.id);
+  if (!queue.length) { showToast('미검토 글감이 없습니다.'); return; }
+  ui.reviewQueue = queue;
+  ui.reviewQueueIdx = 0;
+  openReviewModal(queue[0], true);
+}
+
+async function openReviewModal(ideaId, isSeq = false) {
+  const idea = state.ideas.find(i => i.id === ideaId);
+  if (!idea) return;
+  if (!isSeq) ui.reviewQueue = [];
+
+  openModal(`<div style="text-align:center;padding:30px;">🔍 카테고리 적합성을 분석하고 있습니다...</div>`);
+  const text = `${idea.summary} ${idea.thought} ${idea.tags}`;
+  const res = await evaluateCategoryAI(idea.category, text);
+  const seqLabel = isSeq ? ` (${ui.reviewQueueIdx + 1} / ${ui.reviewQueue.length})` : '';
+
+  const recTarget = res.recommended !== idea.category ? res.recommended : (res.altCategory || res.recommended);
+
+  openModal(`
+    <div class="modal-head">
+      <div>
+        <h3 class="modal-title">카테고리 적합성 검토${seqLabel}</h3>
+        <span class="badge b-muted" style="margin-top:4px;">${esc(res.engine)}</span>
+      </div>
+      <button class="btn btn-xs" onclick="closeModal()">닫기</button>
+    </div>
+
+    <div class="card-soft" style="margin-bottom:12px;">
+      <div class="flex-row" style="margin-bottom:6px;">
+        <strong>${esc(idea.id)}</strong>
+        <span class="badge b-cat">현재: ${esc(idea.category)}</span>
+      </div>
+      <div style="font-weight:600;margin-bottom:4px;">${esc(idea.summary)}</div>
+      ${idea.thought ? `<div class="small">💭 ${esc(idea.thought)}</div>` : ''}
+    </div>
+
+    <div class="card" style="border-color:var(--primary);margin-bottom:12px;">
+      <div class="flex-row" style="margin-bottom:6px;">
+        <span class="badge ${getReviewBadgeClass(res.verdict)}">판정: ${esc(res.verdict)}</span>
+        <span class="badge b-primary">추천 주 카테고리: ${esc(res.recommended)}</span>
+        ${res.altCategory ? `<span class="badge b-accent">대안 후보: ${esc(res.altCategory)}</span>` : ''}
+      </div>
+      <p style="margin:6px 0;font-size:13.5px;">${esc(res.reason)}</p>
+      ${res.altQuestion ? `<div style="margin-top:8px;padding:8px 10px;background:var(--bg);border-radius:8px;font-size:13px;color:var(--primary);">💡 ${esc(res.altQuestion)}</div>` : ''}
+    </div>
+
+    <div class="grid-2" style="margin-bottom:10px;">
+      <div>
+        <label class="field-label">변경할 경우 선택 카테고리</label>
+        <select class="select" id="revTargetCat">
+          ${CATEGORIES.map(c => `<option value="${c}" ${c === recTarget ? 'selected' : ''}>${c}</option>`).join('')}
+        </select>
+      </div>
+      <div>
+        <label class="field-label">대안 카테고리 기록</label>
+        <select class="select" id="revAltCat">
+          <option value="">(없음)</option>
+          ${CATEGORIES.map(c => `<option value="${c}" ${c === res.altCategory ? 'selected' : ''}>${c}</option>`).join('')}
+        </select>
+      </div>
+    </div>
+
+    <div style="margin-bottom:12px;">
+      <label class="field-label">검토 메모</label>
+      <input class="input" id="revMemo" value="${esc(res.reason)}" />
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;">
+      <button class="btn btn-primary" onclick="confirmIdeaReview('${esc(idea.id)}','keep',${isSeq})">✓ 현재(${esc(idea.category)}) 확정</button>
+      <button class="btn btn-accent" onclick="confirmIdeaReview('${esc(idea.id)}','change',${isSeq})">⇄ 선택 카테고리로 변경</button>
+      <button class="btn btn-soft" onclick="confirmIdeaReview('${esc(idea.id)}','complex',${isSeq})">◈ 복합 주제로 확정</button>
+    </div>
+
+    <details class="criteria-box">
+      <summary>6개 카테고리 판별 기준표 펼쳐보기</summary>
+      <div style="margin-top:8px;font-size:12.5px;display:flex;flex-direction:column;gap:5px;">
+        ${CATEGORIES.map(c => `<div><strong>${c}:</strong> ${esc(CATEGORY_CRITERIA[c].desc)}</div>`).join('')}
+      </div>
+    </details>
+  `);
+}
+
+function confirmIdeaReview(ideaId, mode, isSeq) {
+  const idea = state.ideas.find(i => i.id === ideaId);
+  if (!idea) return;
+  const targetCat = document.getElementById('revTargetCat').value;
+  const altCat = document.getElementById('revAltCat').value;
+  const memo = document.getElementById('revMemo').value.trim();
+
+  if (mode === 'keep') {
+    idea.reviewStatus = '적합(확정)';
+    idea.altCategory = altCat;
+  } else if (mode === 'change') {
+    idea.altCategory = idea.category;
+    idea.category = targetCat;
+    idea.reviewStatus = '적합(확정)';
+  } else {
+    idea.reviewStatus = '복합';
+    idea.altCategory = altCat || targetCat;
+  }
+  idea.reviewMemo = memo;
+  learnFromDecision(`${idea.summary} ${idea.thought} ${idea.tags}`, idea.category);
+  saveState(true);
+
+  if (isSeq && ui.reviewQueueIdx + 1 < ui.reviewQueue.length) {
+    ui.reviewQueueIdx += 1;
+    render();
+    openReviewModal(ui.reviewQueue[ui.reviewQueueIdx], true);
+  } else {
+    closeModal();
+    render();
+    showToast(isSeq ? '미검토 글감 차례로 검토를 완료했습니다!' : `${idea.id} 카테고리 검토를 확정했습니다.`);
+  }
+}
+
+function openBatchReviewModal() {
+  const list = state.ideas.filter(i => i.reviewStatus === '검토전');
+  if (!list.length) { showToast('미검토 글감이 없습니다.'); return; }
+  const rows = list.map(idea => {
+    const res = evaluateCategoryLocal(idea.category, `${idea.summary} ${idea.thought} ${idea.tags}`);
+    return { idea, res };
+  });
+
+  openModal(`
+    <div class="modal-head">
+      <h3 class="modal-title">📋 미검토 글감 일괄 검토 (${rows.length}건)</h3>
+      <button class="btn btn-xs" onclick="closeModal()">닫기</button>
+    </div>
+    <p class="small" style="margin-top:0;">오프라인 학습 키워드 사전으로 한 번에 스캔했습니다. 적용할 항목을 확인한 뒤 일괄 확정하세요.</p>
+    <div style="overflow-x:auto;">
+      <table class="data-table">
+        <thead>
+          <tr><th>선택</th><th>글감</th><th>현재 → 추천</th><th>판정</th></tr>
+        </thead>
+        <tbody>
+          ${rows.map((r, idx) => `
+            <tr>
+              <td><input type="checkbox" class="batch-chk" data-idx="${idx}" checked /></td>
+              <td><strong>${esc(r.idea.id)}</strong> ${esc(r.idea.summary.slice(0, 34))}…</td>
+              <td>${esc(r.idea.category)} → <strong style="color:var(--primary);">${esc(r.res.recommended)}</strong></td>
+              <td><span class="badge ${getReviewBadgeClass(r.res.verdict)}">${esc(r.res.verdict)}</span></td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </div>
+    <div class="flex-between mt-3">
+      <button class="btn" onclick="closeModal()">취소</button>
+      <button class="btn btn-primary" onclick="applyBatchReview()">선택 항목 일괄 확정</button>
+    </div>
+  `, true);
+
+  window._batchReviewRows = rows;
+}
+
+function applyBatchReview() {
+  const rows = window._batchReviewRows || [];
+  let cnt = 0;
+  document.querySelectorAll('.batch-chk').forEach(chk => {
+    if (!chk.checked) return;
+    const { idea, res } = rows[Number(chk.dataset.idx)];
+    if (res.verdict === '변경필요') {
+      idea.altCategory = idea.category;
+      idea.category = res.recommended;
+      idea.reviewStatus = '적합(확정)';
+    } else if (res.verdict === '복합') {
+      idea.reviewStatus = '복합';
+      idea.altCategory = res.altCategory;
+    } else {
+      idea.reviewStatus = '적합(확정)';
+      idea.altCategory = res.altCategory;
+    }
+    idea.reviewMemo = res.reason;
+    learnFromDecision(`${idea.summary} ${idea.thought}`, idea.category);
+    cnt++;
+  });
+  saveState(true);
+  closeModal();
+  render();
+  showToast(`${cnt}건의 카테고리를 일괄 확정했습니다.`);
+}
+
+async function openColumnAngleReviewModal() {
+  const col = getActiveColumn();
+  if (!col) return;
+  openModal(`<div style="text-align:center;padding:30px;">🔍 칼럼 각도와 카테고리를 재검토 중입니다...</div>`);
+  const text = `${col.title} ${col.coreMessage} ${col.s1} ${col.s2} ${col.s3}`;
+  const res = await evaluateCategoryAI(col.category, text);
+  openModal(`
+    <div class="modal-head">
+      <div>
+        <h3 class="modal-title">칼럼 각도 · 카테고리 재검토</h3>
+        <span class="badge b-muted" style="margin-top:4px;">${esc(res.engine)}</span>
+      </div>
+      <button class="btn btn-xs" onclick="closeModal()">닫기</button>
+    </div>
+    <div class="card-soft" style="margin-bottom:12px;">
+      <div class="flex-row" style="margin-bottom:6px;">
+        <span class="badge ${getReviewBadgeClass(res.verdict)}">${esc(res.verdict)}</span>
+        <span class="badge b-primary">추천: ${esc(res.recommended)}</span>
+        ${res.altCategory ? `<span class="badge b-accent">대안: ${esc(res.altCategory)}</span>` : ''}
+      </div>
+      <p style="margin:4px 0;font-size:13.5px;">${esc(res.reason)}</p>
+      ${res.altQuestion ? `<div class="small" style="color:var(--primary);margin-top:6px;">💡 ${esc(res.altQuestion)}</div>` : ''}
+    </div>
+    <div class="flex-between">
+      <button class="btn" onclick="applyColReview('keep','${esc(res.reason)}')">현재(${esc(col.category)}) 유지 확정</button>
+      <button class="btn btn-primary" onclick="applyColReview('${esc(res.recommended)}','${esc(res.reason)}')">'${esc(res.recommended)}'로 확정</button>
+    </div>
+  `);
+}
+
+function applyColReview(catOrKeep, memo) {
+  const col = getActiveColumn();
+  if (!col) return;
+  if (catOrKeep !== 'keep' && CATEGORIES.includes(catOrKeep)) col.category = catOrKeep;
+  col.reviewStatus = '적합(확정)';
+  col.reviewMemo = memo;
+  saveState(true);
+  closeModal();
+  render();
+  showToast(`칼럼 카테고리를 '${col.category}'로 확정했습니다.`);
+}
+
+/* ============================================================================
+ * 13. 집필 스튜디오 액션 (연결, 집필, 프리셋, 인쇄, 퇴고, 발행)
+ * ============================================================================ */
+function launchStudioFromIdeas(ideaIds) {
+  const picked = state.ideas.filter(i => ideaIds.includes(i.id));
+  if (!picked.length) return;
+  const primary = picked[0];
+  const cats = Array.from(new Set(picked.map(i => i.category)));
+  const isOtt = primary.category === '문화/미디어' && /OTT|드라마|영화|넷플릭스/i.test(primary.summary + primary.tags);
+
+  const newCol = normalizeColumn({
+    id: nextId('COL', state.columns),
+    linkedIdeaIds: picked.map(i => i.id),
+    title: picked.length > 1 ? `[묶음 기획] ${primary.summary.slice(0, 32)}…` : primary.summary,
+    coreMessage: primary.thought || '',
+    category: primary.category,
+    templateType: isOtt ? 'OTT/콘텐츠 리뷰' : '시사 칼럼',
+    structureId: isOtt ? 'ott_review' : 'current4',
+    targetLength: 2000,
+    workStatus: '뼈대 작성',
+    reviewStatus: cats.length > 1 ? '복합' : primary.reviewStatus,
+    reviewMemo: cats.length > 1 ? `교차 카테고리 묶음(${cats.join(' + ')}). 중심 각도 확정 필요.` : (primary.reviewMemo || ''),
+    s1: picked.map(i => i.summary).join('\n'),
+    s2: '',
+    s3: picked.map(i => i.thought).filter(Boolean).join('\n'),
+    s4: ''
+  });
+
+  picked.forEach(i => { if (i.status === '수집' || i.status === '숙성중') i.status = '설계중'; });
+  state.columns.unshift(newCol);
+  ui.activeColumnId = newCol.id;
+  ui.selectedIdeaIds.clear();
+  ui.tab = 'studio';
+  ui.studioStep = 1;
+  ui.showPreview = false;
+  saveState(true);
+  render();
+  showToast(`${newCol.id} 칼럼 기획을 생성했습니다.`);
+}
+
+function createNewColumn() {
+  const col = normalizeColumn({
+    id: nextId('COL', state.columns),
+    title: '새 칼럼 기획',
+    category: '사회',
+    templateType: '시사 칼럼',
+    structureId: 'current4',
+    workStatus: '뼈대 작성'
+  });
+  state.columns.unshift(col);
+  ui.activeColumnId = col.id;
+  ui.studioStep = 1;
+  ui.showPreview = false;
+  saveState(true);
+  render();
+  showToast(`${col.id} 새 칼럼을 시작합니다.`);
+}
+
+function selectActiveColumn(id) { ui.activeColumnId = id; ui.showPreview = false; render(); }
+
+function deleteActiveColumn() {
+  const col = getActiveColumn();
+  if (!col || !confirm(`${col.id} 칼럼 기획을 삭제할까요?`)) return;
+  state.columns = state.columns.filter(c => c.id !== col.id);
+  ui.activeColumnId = state.columns[0] ? state.columns[0].id : null;
+  saveState(true);
+  render();
+  showToast('칼럼 기획을 삭제했습니다.');
+}
+
+function setStudioStep(n) { ui.studioStep = n; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+function togglePreview() { ui.showPreview = !ui.showPreview; render(); }
+
+function updateCol(field, val, rerender = false) {
+  const col = getActiveColumn();
+  if (!col) return;
+  col[field] = val;
+  col.updatedAt = todayStr();
+  saveState(true);
+  if (rerender) render();
+}
+
+function onChangeTemplateType(val) {
+  const col = getActiveColumn();
+  if (!col) return;
+  col.templateType = val;
+  if (val === 'OTT/콘텐츠 리뷰') col.structureId = 'ott_review';
+  else if (col.structureId === 'ott_review') col.structureId = 'current4';
+  saveState(true);
+  render();
+}
+
+function selectStructure(stId) {
+  const col = getActiveColumn();
+  if (!col) return;
+  col.structureId = stId;
+  saveState(true);
+  render();
+  showToast(`'${getStructure(stId).name}' 구조를 선택했습니다.`);
+}
+
+function updateSectionText(key, val, target) {
+  const col = getActiveColumn();
+  if (!col) return;
+  col[key] = val;
+  col.updatedAt = todayStr();
+  saveState(true);
+  const len = val.replace(/\s/g, '').length;
+  const lenEl = document.getElementById('len_' + key);
+  const barEl = document.getElementById('bar_' + key);
+  if (lenEl) lenEl.textContent = `${len.toLocaleString()} / 권장 ${target.toLocaleString()}자`;
+  if (barEl) barEl.style.width = `${Math.min(100, Math.round((len / Math.max(1, target)) * 100))}%`;
+}
+
+function insertStarter(key, secIdx, starterIdx) {
+  const col = getActiveColumn();
+  if (!col) return;
+  const st = getStructure(col.structureId);
+  const text = st.sections[secIdx].starters[starterIdx];
+  col[key] = col[key] ? `${col[key].trim()}\n${text} ` : `${text} `;
+  saveState(true);
+  render();
+}
+
+function toggleColCheck(idx, checked) {
+  const col = getActiveColumn();
+  if (!col) return;
+  if (!col.checklist) col.checklist = {};
+  col.checklist[idx] = checked;
+  saveState(true);
+  render();
+}
+
+function openNotebookLMPresetModal() {
+  const col = getActiveColumn();
+  if (!col) return;
+  openModal(`
+    <div class="modal-head">
+      <h3 class="modal-title">📚 NotebookLM 자료팩 &amp; 프롬프트 프리셋</h3>
+      <button class="btn btn-xs" onclick="closeModal()">닫기</button>
+    </div>
+    <p class="small" style="margin-top:0;">현재 칼럼의 뼈대와 연결 글감 링크에 원하는 분석 질문을 붙여 한 번에 복사합니다.</p>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;">
+      <label class="card-soft" style="padding:10px 12px;cursor:pointer;display:flex;gap:8px;">
+        <input type="checkbox" id="pCounter" checked /> <span><strong>예상 반론 3가지:</strong> 내 논지에 독자가 반박할 만한 핵심 반론과 대응 포인트</span>
+      </label>
+      <label class="card-soft" style="padding:10px 12px;cursor:pointer;display:flex;gap:8px;">
+        <input type="checkbox" id="pFact" checked /> <span><strong>팩트체크 필요 수치 목록:</strong> 1차 공식 통계·출처로 검증해야 할 사실 체크</span>
+      </label>
+      <label class="card-soft" style="padding:10px 12px;cursor:pointer;display:flex;gap:8px;">
+        <input type="checkbox" id="pGlobal" /> <span><strong>해외 유사 사례 비교:</strong> 국내 현상과 대비되는 해외 사례 및 시사점</span>
+      </label>
+      <label class="card-soft" style="padding:10px 12px;cursor:pointer;display:flex;gap:8px;">
+        <input type="checkbox" id="pAudio" /> <span><strong>오디오 오버뷰 대화 포인트:</strong> 팟캐스트 형태로 들을 때 강조할 핵심 질문</span>
+      </label>
+    </div>
+    <div class="flex-between">
+      <button class="btn" onclick="closeModal()">닫기</button>
+      <button class="btn btn-primary" onclick="copyNotebookLMPack()">자료팩 + 프롬프트 복사</button>
+    </div>
+  `);
+}
+
+function copyNotebookLMPack() {
+  const col = getActiveColumn();
+  if (!col) return;
+  const struct = getStructure(col.structureId);
+  const linked = state.ideas.filter(i => col.linkedIdeaIds.includes(i.id));
+  const reqs = [];
+  if (document.getElementById('pCounter')?.checked) reqs.push('1) 내 논지에 대해 독자가 제기할 만한 예상 반론 3가지와 보완 포인트');
+  if (document.getElementById('pFact')?.checked) reqs.push('2) 발행 전 공식 통계나 1차 출처로 반드시 팩트체크해야 할 수치·사실 목록');
+  if (document.getElementById('pGlobal')?.checked) reqs.push('3) 비교해 볼 만한 해외 유사 사례 2가지');
+  if (document.getElementById('pAudio')?.checked) reqs.push('4) 오디오 오버뷰에서 단순 요약을 줄이고 집중 토론할 일상 속 질문 2가지');
+
+  const out = [
+    `# [시사 칼럼 자료팩] ${col.title}`,
+    `- 카테고리: ${col.category} / 템플릿: ${col.templateType} / 구조: ${struct.name}`,
+    `- 핵심 한 줄: ${col.coreMessage || '(미작성)'}`,
+    linked.length ? `\n## 연결 글감\n` + linked.map(i => `- [${i.id}] ${i.summary}\n  링크: ${i.link || '없음'}\n  첫 생각: ${i.thought || '없음'}`).join('\n') : '',
+    `\n## 현재 뼈대/초안`,
+    ...struct.sections.map(s => `### ${s.title}\n${col[s.key] || '(미작성)'}`),
+    reqs.length ? `\n## NotebookLM 요청 프롬프트\n위 자료와 내 노트북 소스를 바탕으로 아래 항목을 정리해 줘:\n` + reqs.join('\n') : ''
+  ].filter(Boolean).join('\n');
+
+  copyText(out, 'NotebookLM 자료팩을 복사했습니다!');
+  closeModal();
+}
+
+function openPrintModal() {
+  openModal(`
+    <div class="modal-head">
+      <h3 class="modal-title">🖨️ 만년필 손글씨용 뼈대 카드 인쇄</h3>
+      <button class="btn btn-xs" onclick="closeModal()">닫기</button>
+    </div>
+    <p class="small" style="margin-top:0;">노트 크기에 맞춰 뼈대와 빈 손글씨 메모 라인을 깔끔하게 인쇄합니다.</p>
+    <div class="flex-row">
+      <button class="btn btn-primary" onclick="printHandwritingCard('a5')">A5 노트 맞춤 인쇄</button>
+      <button class="btn btn-soft" onclick="printHandwritingCard('b5')">B5 노트 맞춤 인쇄</button>
+    </div>
+  `);
+}
+
+function printHandwritingCard(size) {
+  const col = getActiveColumn();
+  if (!col) return;
+  const struct = getStructure(col.structureId);
+  const ps = document.getElementById('printSheet');
+  ps.innerHTML = `
+    <div class="print-card ${size}">
+      <div class="print-head">
+        <div style="font-size:10pt;color:#555;">${esc(col.id)} · ${esc(col.category)} · ${esc(struct.name)} · 목표 ${col.targetLength.toLocaleString()}자 (${size.toUpperCase()})</div>
+        <h1 style="margin:4px 0 6px;font-size:16pt;">${esc(col.title || '제목 없음')}</h1>
+        ${col.coreMessage ? `<div style="font-size:11pt;"><strong>핵심 한 줄:</strong> ${esc(col.coreMessage)}</div>` : ''}
+      </div>
+      ${struct.sections.map(s => `
+        <div class="print-block">
+          <div style="font-weight:700;font-size:10.5pt;margin-bottom:3px;">${esc(s.title)} (권장 ${Math.round(col.targetLength * s.ratio)}자)</div>
+          <div style="font-size:9.5pt;white-space:pre-wrap;">${esc(col[s.key] || s.guide)}</div>
+          <div class="print-lines"></div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+  closeModal();
+  setTimeout(() => window.print(), 120);
+}
+
+function copyProofreadPrompt() {
+  const col = getActiveColumn();
+  if (!col) return;
+  const prompt = `아래는 내가 작성한 [${col.category}] 칼럼 초안이야. 내 어조(${col.tone})와 고유한 시선은 살리면서 다음 4가지를 검토해 줘.\n1) 문장 호흡이 지나치게 길거나 어색한 부분 다듬기\n2) 논리적 비약이나 팩트체크가 필요한 대목 짚기\n3) 독자가 제기할 만한 예상 반론 2가지\n4) 더 시선을 끄는 제목 대안 3개\n\n---\n제목: ${col.title}\n핵심 메시지: ${col.coreMessage}\n\n${getColumnFullText(col)}`;
+  copyText(prompt, 'NotebookLM 교정·팩트체크 프롬프트를 복사했습니다.');
+}
+
+function copyPlainArticle() {
+  const col = getActiveColumn();
+  if (!col) return;
+  copyText(`${col.title}\n\n${getColumnFullText(col)}`, '블로그용 완성 텍스트를 복사했습니다.');
+}
+
+function downloadArticleMarkdown() {
+  const col = getActiveColumn();
+  if (!col) return;
+  const struct = getStructure(col.structureId);
+  const md = `# ${col.title}\n\n> ${col.coreMessage}\n\n- 카테고리: ${col.category}\n- 전개 방식: ${struct.name}\n- 작성일: ${todayStr()}\n\n`
+    + struct.sections.map(s => `## ${s.title}\n\n${col[s.key] || ''}`).join('\n\n');
+  downloadFile(`${col.id}_${(col.title || 'column').slice(0, 20).replace(/[^0-9a-zA-Z가-힣_-]/g, '')}.md`, md, 'text/markdown;charset=utf-8');
+  showToast('마크다운 원고를 다운로드했습니다.');
+}
+
+function copySheetSummaryRow() {
+  const col = getActiveColumn();
+  if (!col) return;
+  const row = [col.id, col.linkedIdeaIds.join(', '), col.title, col.category, col.s1, col.s2, col.s3, col.s4, col.targetLength, col.draftMethod, col.workStatus, col.templateType, col.seriesId, col.reviewStatus, col.reviewMemo]
+    .map(v => String(v || '').replace(/\t|\n/g, ' ')).join('\t');
+  copyText(row, '구글 시트 붙여넣기용 15열 행(탭 구분)을 복사했습니다.');
+}
+
+function openPublishModal() {
+  const col = getActiveColumn();
+  if (!col) return;
+  const chars = getColumnChars(col) || col.targetLength;
+  openModal(`
+    <div class="modal-head">
+      <h3 class="modal-title">✨ 발행 아카이브에 등록</h3>
+      <button class="btn btn-xs" onclick="closeModal()">닫기</button>
+    </div>
+    <div class="grid-2" style="margin-bottom:10px;">
+      <div><label class="field-label">발행일</label><input type="date" class="input" id="pubDate" value="${todayStr()}" /></div>
+      <div><label class="field-label">발행 채널</label><select class="select" id="pubChannel">${CHANNELS.map(c => `<option>${c}</option>`).join('')}</select></div>
+    </div>
+    <div style="margin-bottom:10px;"><label class="field-label">최종 제목</label><input class="input" id="pubTitle" value="${esc(col.title)}" /></div>
+    <div class="grid-2" style="margin-bottom:10px;">
+      <div><label class="field-label">발행 링크</label><input class="input" id="pubLink" placeholder="https://..." /></div>
+      <div><label class="field-label">최종 분량 (자)</label><input type="number" class="input" id="pubLen" value="${chars}" /></div>
+    </div>
+    <div style="margin-bottom:10px;"><label class="field-label">핵심 한 줄 요약</label><input class="input" id="pubSummary" value="${esc(col.coreMessage)}" /></div>
+    <div style="margin-bottom:10px;"><label class="field-label">독자 반응 / 회고 메모</label><textarea class="textarea" rows="2" id="pubMemo"></textarea></div>
+    <div style="margin-bottom:14px;"><label class="field-label">파생 후속 주제 (나중에 글감으로 재등록 가능)</label><input class="input" id="pubFollow" placeholder="이 글을 쓰며 떠오른 다음 칼럼 아이디어" /></div>
+    <div class="flex-between">
+      <button class="btn" onclick="closeModal()">취소</button>
+      <button class="btn btn-accent" onclick="confirmPublishColumn()">발행 완료 및 아카이브 등록</button>
+    </div>
+  `);
+}
+
+function confirmPublishColumn() {
+  const col = getActiveColumn();
+  if (!col) return;
+  const pub = normalizeArchive({
+    id: nextId('PUB', state.archives),
+    columnId: col.id,
+    date: document.getElementById('pubDate').value || todayStr(),
+    title: document.getElementById('pubTitle').value.trim() || col.title,
+    category: col.category,
+    channel: document.getElementById('pubChannel').value,
+    link: document.getElementById('pubLink').value.trim(),
+    length: Number(document.getElementById('pubLen').value) || 0,
+    summary: document.getElementById('pubSummary').value.trim(),
+    memo: document.getElementById('pubMemo').value.trim(),
+    followUpTopic: document.getElementById('pubFollow').value.trim(),
+    seriesId: col.seriesId
+  });
+  state.archives.unshift(pub);
+  col.workStatus = '발행 완료';
+  state.ideas.forEach(i => { if (col.linkedIdeaIds.includes(i.id)) i.status = '발행완료'; });
+  saveState(true);
+  closeModal();
+  ui.tab = 'archive';
+  render();
+  showToast(`${pub.id} 발행 아카이브에 등록되었습니다!`);
+}
+
+/* ============================================================================
+ * 14. 발행 아카이브 CRUD & 후속 주제 재등록
+ * ============================================================================ */
+function openArchiveEditModal(id = null) {
+  const a = id ? state.archives.find(x => x.id === id) : normalizeArchive({ id: nextId('PUB', state.archives) });
+  if (!a) return;
+  const isNew = !id;
+  openModal(`
+    <div class="modal-head">
+      <h3 class="modal-title">${isNew ? '발행 기록 추가' : `발행 기록 편집 (${esc(a.id)})`}</h3>
+      <button class="btn btn-xs" onclick="closeModal()">닫기</button>
+    </div>
+    <div class="grid-3" style="margin-bottom:10px;">
+      <div><label class="field-label">발행일</label><input type="date" class="input" id="aDate" value="${esc(a.date)}" /></div>
+      <div><label class="field-label">카테고리</label><select class="select" id="aCat">${CATEGORIES.map(c => `<option ${a.category === c ? 'selected' : ''}>${c}</option>`).join('')}</select></div>
+      <div><label class="field-label">발행 채널</label><select class="select" id="aCh">${CHANNELS.map(c => `<option ${a.channel === c ? 'selected' : ''}>${c}</option>`).join('')}</select></div>
+    </div>
+    <div style="margin-bottom:10px;"><label class="field-label">최종 제목 *</label><input class="input" id="aTitle" value="${esc(a.title)}" /></div>
+    <div class="grid-3" style="margin-bottom:10px;">
+      <div><label class="field-label">발행 링크</label><input class="input" id="aLink" value="${esc(a.link)}" /></div>
+      <div><label class="field-label">최종 분량(자)</label><input type="number" class="input" id="aLen" value="${a.length || 0}" /></div>
+      <div><label class="field-label">시리즈 ID</label><input class="input" id="aSer" value="${esc(a.seriesId)}" placeholder="SER-001" /></div>
+    </div>
+    <div style="margin-bottom:10px;"><label class="field-label">핵심 한 줄 요약</label><input class="input" id="aSum" value="${esc(a.summary)}" /></div>
+    <div style="margin-bottom:10px;"><label class="field-label">독자 반응 / 회고 메모</label><textarea class="textarea" rows="2" id="aMemo">${esc(a.memo)}</textarea></div>
+    <div style="margin-bottom:14px;"><label class="field-label">파생 후속 주제</label><input class="input" id="aFollow" value="${esc(a.followUpTopic)}" /></div>
+    <div class="flex-between">
+      <button class="btn" onclick="closeModal()">취소</button>
+      <button class="btn btn-primary" onclick="saveArchiveModal(${isNew}, '${esc(a.id)}')">저장</button>
+    </div>
+  `);
+}
+
+function saveArchiveModal(isNew, id) {
+  const title = document.getElementById('aTitle').value.trim();
+  if (!title) { showToast('최종 제목을 입력해 주세요.'); return; }
+  const obj = normalizeArchive({
+    id,
+    columnId: isNew ? '' : (state.archives.find(x => x.id === id)?.columnId || ''),
+    date: document.getElementById('aDate').value || todayStr(),
+    title,
+    category: document.getElementById('aCat').value,
+    channel: document.getElementById('aCh').value,
+    link: document.getElementById('aLink').value.trim(),
+    length: Number(document.getElementById('aLen').value) || 0,
+    summary: document.getElementById('aSum').value.trim(),
+    memo: document.getElementById('aMemo').value.trim(),
+    followUpTopic: document.getElementById('aFollow').value.trim(),
+    seriesId: document.getElementById('aSer').value.trim()
+  });
+  if (isNew) state.archives.unshift(obj);
+  else state.archives = state.archives.map(x => x.id === id ? obj : x);
+  saveState(true);
+  closeModal();
+  render();
+  showToast('발행 기록을 저장했습니다.');
+}
+
+function deleteArchive(id) {
+  if (!confirm(`${id} 발행 기록을 삭제할까요?`)) return;
+  state.archives = state.archives.filter(a => a.id !== id);
+  saveState(true);
+  render();
+  showToast('발행 기록을 삭제했습니다.');
+}
+
+function recycleFollowUp(pubId) {
+  const a = state.archives.find(x => x.id === pubId);
+  if (!a || !a.followUpTopic) return;
+  const idea = normalizeIdea({
+    id: nextId('IDEA', state.ideas),
+    date: todayStr(),
+    category: a.category,
+    summary: a.followUpTopic,
+    link: a.link || '',
+    thought: `${a.id}(${a.title}) 발행 후 도출한 파생 후속 주제`,
+    tags: a.seriesId ? `#${a.seriesId} #후속주제` : '#후속주제',
+    interest: '상',
+    status: '수집',
+    reviewStatus: '검토전'
+  });
+  state.ideas.unshift(idea);
+  saveState(true);
+  ui.tab = 'ideas';
+  render();
+  showToast(`${idea.id} 파생 주제가 글감 수집함에 등록되었습니다!`);
+}
+
+/* ============================================================================
+ * 15. CSV 가져오기/내보내기 (UTF-8 BOM), JSON 백업, Apps Script 양방향 동기화
+ * ============================================================================ */
+function csvEscape(v) {
+  const s = String(v == null ? '' : v);
+  return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
+
+function makeCsv(headers, rows) {
+  return '\uFEFF' + [headers.map(csvEscape).join(','), ...rows.map(r => r.map(csvEscape).join(','))].join('\r\n');
+}
+
+function exportIdeasCsv() {
+  const headers = ['ID','수집일','카테고리','소식/이슈 요약','참고 링크','처음 든 생각','묶음/연관 태그','관심도','진행 상태','NotebookLM 정리','카테고리 검토상태','추천/대안 카테고리','검토 메모'];
+  const rows = state.ideas.map(i => [i.id, i.date, i.category, i.summary, i.link, i.thought, i.tags, i.interest, i.status, i.notebooklm ? 'TRUE' : 'FALSE', i.reviewStatus, i.altCategory, i.reviewMemo]);
+  downloadFile(`시사글감뱅크_글감수집함_${todayStr()}.csv`, makeCsv(headers, rows), 'text/csv;charset=utf-8');
+  showToast('글감 수집함 13열 CSV를 다운로드했습니다.');
+}
+
+function exportColumnsCsv() {
+  const headers = ['기획 ID','연결 글감 ID','가제(임시 제목)','카테고리','1단계: 계기/사건 (도입)','2단계: 핵심 질문 (문제 제기)','3단계: 내 시선과 근거 (전개)','4단계: 한 줄 마무리 (여운/결론)','예상 분량(자)','초안 방식','작업 상태','템플릿 유형','시리즈 ID','카테고리 검토상태','검토·퇴고 메모'];
+  const rows = state.columns.map(c => [c.id, c.linkedIdeaIds.join(', '), c.title, c.category, c.s1, c.s2, c.s3, c.s4, c.targetLength, c.draftMethod, c.workStatus, c.templateType, c.seriesId, c.reviewStatus, c.reviewMemo]);
+  downloadFile(`시사글감뱅크_설계보드_${todayStr()}.csv`, makeCsv(headers, rows), 'text/csv;charset=utf-8');
+  showToast('설계 보드 15열 CSV를 다운로드했습니다.');
+}
+
+function exportArchivesCsv() {
+  const headers = ['발행 번호','연결 기획 ID','발행일','최종 제목','카테고리','발행 채널','발행 링크','최종 분량(자)','핵심 한 줄 요약','독자 반응 / 회고 메모','파생 후속 주제','시리즈 ID'];
+  const rows = state.archives.map(a => [a.id, a.columnId, a.date, a.title, a.category, a.channel, a.link, a.length, a.summary, a.memo, a.followUpTopic, a.seriesId]);
+  downloadFile(`시사글감뱅크_발행아카이브_${todayStr()}.csv`, makeCsv(headers, rows), 'text/csv;charset=utf-8');
+  showToast('발행 아카이브 12열 CSV를 다운로드했습니다.');
+}
+
+function parseCsvText(text) {
+  const clean = text.replace(/^\uFEFF/, '');
+  const rows = [];
+  let row = [], cell = '', inQuotes = false;
+  for (let i = 0; i < clean.length; i++) {
+    const ch = clean[i], nxt = clean[i + 1];
+    if (inQuotes) {
+      if (ch === '"' && nxt === '"') { cell += '"'; i++; }
+      else if (ch === '"') inQuotes = false;
+      else cell += ch;
+    } else {
+      if (ch === '"') inQuotes = true;
+      else if (ch === ',') { row.push(cell); cell = ''; }
+      else if (ch === '\r' && nxt === '\n') { row.push(cell); rows.push(row); row = []; cell = ''; i++; }
+      else if (ch === '\n' || ch === '\r') { row.push(cell); rows.push(row); row = []; cell = ''; }
+      else cell += ch;
+    }
+  }
+  if (cell.length > 0 || row.length > 0) { row.push(cell); rows.push(row); }
+  return rows.filter(r => r.some(c => c.trim() !== ''));
+}
+
+function importRadarCsv(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const rows = parseCsvText(String(reader.result || ''));
+    if (rows.length < 2) { showToast('가져올 데이터 행이 없습니다.'); return; }
+    const existingIds = new Set(state.ideas.map(i => i.id));
+    const existingLinks = new Set(state.ideas.map(i => i.link).filter(Boolean));
+    let added = 0, skipped = 0;
+    for (let i = 1; i < rows.length; i++) {
+      const r = rows[i];
+      if (!r[3] && !r[0]) continue;
+      const id = (r[0] || '').trim() || nextId('IDEA', state.ideas);
+      const link = (r[4] || '').trim();
+      if (existingIds.has(id) || (link && existingLinks.has(link))) { skipped++; continue; }
+      const idea = normalizeIdea({
+        id, date: r[1], category: r[2], summary: r[3], link, thought: r[5], tags: r[6],
+        interest: r[7], status: r[8], notebooklm: String(r[9]).toUpperCase() === 'TRUE',
+        reviewStatus: r[10], altCategory: r[11], reviewMemo: r[12]
+      });
+      state.ideas.unshift(idea);
+      existingIds.add(idea.id);
+      if (link) existingLinks.add(link);
+      added++;
+    }
+    saveState(true);
+    render();
+    showToast(`CSV 가져오기 완료: ${added}건 추가 (중복 ${skipped}건 제외)`);
+  };
+  reader.readAsText(file, 'utf-8');
+  input.value = '';
+}
+
+function exportJsonBackup() {
+  downloadFile(`column_notebook_backup_${todayStr()}.json`, JSON.stringify(state, null, 2), 'application/json;charset=utf-8');
+  showToast('전체 JSON 백업 파일을 저장했습니다.');
+}
+
+function importJsonBackup(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(String(reader.result || '{}'));
+      state = migrateData(parsed);
+      ui.activeColumnId = state.columns[0] ? state.columns[0].id : null;
+      saveState();
+      render();
+      showToast('JSON 백업을 성공적으로 복원했습니다!');
+    } catch (e) {
+      showToast('올바른 JSON 백업 파일이 아닙니다.');
+    }
+  };
+  reader.readAsText(file, 'utf-8');
+  input.value = '';
+}
+
+function clearSampleData() {
+  if (!confirm('초기 예시 데이터(IDEA-001~003, COL-001~002, PUB-001)만 골라 일괄 삭제할까요? 직접 작성한 데이터는 유지됩니다.')) return;
+  const sIdeas = new Set(['IDEA-001','IDEA-002','IDEA-003']);
+  const sCols = new Set(['COL-001','COL-002']);
+  const sPubs = new Set(['PUB-001']);
+  state.ideas = state.ideas.filter(i => !sIdeas.has(i.id));
+  state.columns = state.columns.filter(c => !sCols.has(c.id));
+  state.archives = state.archives.filter(a => !sPubs.has(a.id));
+  ui.activeColumnId = state.columns[0] ? state.columns[0].id : null;
+  saveState(true);
+  render();
+  showToast('예시 데이터를 깔끔하게 비웠습니다.');
+}
+
+function updateSetting(key, val) {
+  state.settings[key] = val;
+  saveState();
+}
+
+function resetLearnedKeywords() {
+  if (!confirm('누적된 로컬 학습 키워드 사전을 초기화할까요?')) return;
+  state.learnedKeywords = {};
+  saveState();
+  render();
+  showToast('학습 키워드 사전을 초기화했습니다.');
+}
+
+async function fetchUrlTitle(linkInputId, summaryInputId) {
+  const url = document.getElementById(linkInputId)?.value.trim();
+  const hook = (state.settings.webhookUrl || '').trim();
+  if (!url || !hook) { showToast('링크와 Apps Script URL이 필요합니다.'); return; }
+  showToast('기사 제목을 불러오는 중...');
+  try {
+    const res = await fetch(`${hook}?action=fetch_title&url=${encodeURIComponent(url)}`);
+    const data = await res.json();
+    if (data.title) {
+      document.getElementById(summaryInputId).value = data.title;
+      showToast('기사 제목을 자동으로 채웠습니다.');
+    } else showToast('제목을 추출하지 못했습니다.');
+  } catch (e) {
+    showToast('제목 추출 실패 — Apps Script 배포 상태를 확인해 주세요.');
+  }
+}
+
+async function syncPushToSheet() {
+  const hook = (state.settings.webhookUrl || '').trim();
+  if (!hook) { showToast('먼저 Apps Script 웹 앱 URL을 입력해 주세요.'); return; }
+  showToast('구글 시트로 데이터를 보내는 중...');
+  try {
+    const res = await fetch(hook, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'sync_push', ideas: state.ideas, columns: state.columns, archives: state.archives })
+    });
+    const data = await res.json();
+    if (data.ok) {
+      state.settings.lastSyncedAt = new Date().toISOString().slice(0, 16).replace('T', ' ');
+      state.settings.offlineQueue = [];
+      saveState();
+      render();
+      showToast('구글 시트 동기화(Push) 완료!');
+    } else throw new Error(data.error || '오류');
+  } catch (e) {
+    showToast('Push 실패: ' + e.message);
+  }
+}
+
+async function syncPullFromSheet() {
+  const hook = (state.settings.webhookUrl || '').trim();
+  if (!hook) { showToast('먼저 Apps Script 웹 앱 URL을 입력해 주세요.'); return; }
+  showToast('구글 시트에서 데이터를 불러오는 중...');
+  try {
+    const res = await fetch(`${hook}?action=sync_pull`);
+    const data = await res.json();
+    if (data.ok) {
+      state.ideas = (data.ideas || []).map(normalizeIdea);
+      state.columns = (data.columns || []).map(normalizeColumn);
+      state.archives = (data.archives || []).map(normalizeArchive);
+      state.settings.lastSyncedAt = new Date().toISOString().slice(0, 16).replace('T', ' ');
+      ui.activeColumnId = state.columns[0] ? state.columns[0].id : null;
+      saveState();
+      render();
+      showToast(`시트 불러오기(Pull) 완료! 글감 ${state.ideas.length}건`);
+    } else throw new Error(data.error || '오류');
+  } catch (e) {
+    showToast('Pull 실패: ' + e.message);
+  }
+}
+
+const APPS_SCRIPT_CODE = `// '시사 글감 뱅크' 구글 시트 v2 양방향 동기화 + 제목 추출 Apps Script (Code.gs)
+// 시트 상단 메뉴 [확장 프로그램] -> [Apps Script]에 붙여넣고 [배포] -> [새 배포] -> [웹 앱] (액세스: 모든 사용자)
+
+function doGet(e) {
+  const action = (e.parameter.action || '').trim();
+  if (action === 'fetch_title') {
+    const url = e.parameter.url || '';
+    try {
+      const html = UrlFetchApp.fetch(url, { muteHttpExceptions: true }).getContentText('UTF-8');
+      const m = html.match(/<title[^>]*>([\\s\\S]*?)<\\/title>/i);
+      const title = m ? m[1].replace(/\\s+/g, ' ').trim() : '';
+      return jsonOut({ ok: true, title: title });
+    } catch (err) {
+      return jsonOut({ ok: false, error: String(err) });
+    }
+  }
+  if (action === 'sync_pull') {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ideas = readRows(ss.getSheetByName('글감 수집함'), 13).map(r => ({
+      id: r[0], date: fmtDate(r[1]), category: r[2], summary: r[3], link: r[4], thought: r[5],
+      tags: r[6], interest: r[7], status: r[8], notebooklm: r[9] === true || r[9] === 'TRUE',
+      reviewStatus: r[10], altCategory: r[11], reviewMemo: r[12]
+    }));
+    const columns = readRows(ss.getSheetByName('칼럼 4단 설계 보드'), 15).map(r => ({
+      id: r[0], linkedIdeaIds: String(r[1] || '').split(',').map(s => s.trim()).filter(Boolean),
+      title: r[2], category: r[3], s1: r[4], s2: r[5], s3: r[6], s4: r[7],
+      targetLength: Number(r[8]) || 2000, draftMethod: r[9], workStatus: r[10],
+      templateType: r[11], seriesId: r[12], reviewStatus: r[13], reviewMemo: r[14]
+    }));
+    const archives = readRows(ss.getSheetByName('발행 아카이브'), 12).map(r => ({
+      id: r[0], columnId: r[1], date: fmtDate(r[2]), title: r[3], category: r[4], channel: r[5],
+      link: r[6], length: Number(r[7]) || 0, summary: r[8], memo: r[9], followUpTopic: r[10], seriesId: r[11]
+    }));
+    return jsonOut({ ok: true, ideas: ideas, columns: columns, archives: archives });
+  }
+  return jsonOut({ ok: true, message: 'Writing Something Interesting v2 Endpoint Ready' });
+}
+
+function doPost(e) {
+  try {
+    const body = JSON.parse(e.postData.contents || '{}');
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    if (body.action === 'sync_push') {
+      writeRows(ss.getSheetByName('글감 수집함'), (body.ideas || []).map(i => [
+        i.id, i.date, i.category, i.summary, i.link, i.thought, i.tags, i.interest, i.status,
+        Boolean(i.notebooklm), i.reviewStatus, i.altCategory, i.reviewMemo
+      ]), 13);
+      writeRows(ss.getSheetByName('칼럼 4단 설계 보드'), (body.columns || []).map(c => [
+        c.id, (c.linkedIdeaIds || []).join(', '), c.title, c.category, c.s1, c.s2, c.s3, c.s4,
+        c.targetLength, c.draftMethod, c.workStatus, c.templateType, c.seriesId, c.reviewStatus, c.reviewMemo
+      ]), 15);
+      writeRows(ss.getSheetByName('발행 아카이브'), (body.archives || []).map(a => [
+        a.id, a.columnId, a.date, a.title, a.category, a.channel, a.link, a.length, a.summary,
+        a.memo, a.followUpTopic, a.seriesId
+      ]), 12);
+      return jsonOut({ ok: true });
+    }
+    if (body.action === 'append_ideas') {
+      const sh = ss.getSheetByName('글감 수집함');
+      (body.ideas || []).forEach(r => {
+        sh.appendRow([r['ID'], r['수집일'], r['카테고리'], r['소식/이슈 요약'], r['참고 링크'], r['처음 든 생각'],
+          r['묶음/연관 태그'], r['관심도'], r['진행 상태'], r['NotebookLM 정리'] === 'TRUE',
+          r['카테고리 검토상태'], r['추천/대안 카테고리'], r['검토 메모']]);
+      });
+      return jsonOut({ ok: true, appended: (body.ideas || []).length });
+    }
+    return jsonOut({ ok: false, error: 'Unknown action' });
+  } catch (err) {
+    return jsonOut({ ok: false, error: String(err) });
+  }
+}
+
+function readRows(sh, cols) {
+  if (!sh) return [];
+  const last = sh.getLastRow();
+  if (last < 2) return [];
+  return sh.getRange(2, 1, last - 1, cols).getValues().filter(r => String(r[0] || '').trim() !== '');
+}
+function writeRows(sh, rows, cols) {
+  if (!sh) return;
+  const last = Math.max(sh.getLastRow(), 2);
+  sh.getRange(2, 1, last - 1, cols).clearContent();
+  if (rows.length > 0) sh.getRange(2, 1, rows.length, cols).setValues(rows);
+}
+function fmtDate(v) {
+  if (v instanceof Date) return Utilities.formatDate(v, 'Asia/Seoul', 'yyyy-MM-dd');
+  return String(v || '');
+}
+function jsonOut(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}`;
+
+function openAppsScriptModal() {
+  openModal(`
+    <div class="modal-head">
+      <h3 class="modal-title">📜 구글 시트 양방향 동기화 Apps Script v2</h3>
+      <button class="btn btn-xs" onclick="closeModal()">닫기</button>
+    </div>
+    <ol class="small" style="padding-left:18px;margin-top:0;">
+      <li>구글 시트 <strong>'시사 글감 뱅크'</strong> 상단 메뉴 → <strong>확장 프로그램 &gt; Apps Script</strong>를 엽니다.</li>
+      <li>기존 코드를 지우고 아래 코드를 붙여넣은 뒤 저장합니다.</li>
+      <li>우측 상단 <strong>배포 &gt; 새 배포 &gt; 유형: 웹 앱</strong> (실행 주체: 나 / 액세스: 모든 사용자)으로 배포합니다.</li>
+      <li>발급된 <code>https://script.google.com/macros/s/.../exec</code> 주소를 이 앱의 대시보드 탭에 붙여넣으세요.</li>
+    </ol>
+    <div class="code-box">${esc(APPS_SCRIPT_CODE)}</div>
+    <div class="flex-between mt-2">
+      <button class="btn" onclick="closeModal()">닫기</button>
+      <button class="btn btn-primary" onclick="copyText(APPS_SCRIPT_CODE, 'Apps Script v2 코드를 복사했습니다!')">코드 전체 복사</button>
+    </div>
+  `, true);
+}
+
+/* ============================================================================
+ * 16. 모달 제어, PWA Service Worker 등록, Share Target 수신
+ * ============================================================================ */
+function openModal(html, wide = false) {
+  const box = document.getElementById('modalBox');
+  box.className = wide ? 'modal modal-wide' : 'modal';
+  box.innerHTML = html;
+  document.getElementById('modalBackdrop').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modalBackdrop').classList.remove('open');
+}
+
+function handleShareTargetParams() {
+  const params = new URLSearchParams(window.location.search);
+  const title = (params.get('title') || '').trim();
+  const text = (params.get('text') || '').trim();
+  let url = (params.get('url') || '').trim();
+  if (!url && text) {
+    const m = text.match(/https?:\/\/\S+/);
+    if (m) url = m[0];
+  }
+  if (title || text || url) {
+    const summary = title || text.replace(/https?:\/\/\S+/g, '').trim() || url;
+    const thought = title && text && text !== title ? text.replace(/https?:\/\/\S+/g, '').trim() : '';
+    try { history.replaceState({}, '', window.location.pathname); } catch (e) {}
+    setTimeout(() => openQuickCaptureModal({ summary, link: url, thought }), 120);
+  }
+}
+
+function testShareTarget() {
+  openQuickCaptureModal({
+    summary: '주말마다 종이책·만년필 필사 모임 북적… 디지털 피로 속 아날로그 회귀',
+    link: 'https://example.com/news/analog-writing-club',
+    thought: '스마트폰 공유 메뉴로 들어온 테스트 기사입니다.',
+    tags: '#아날로그 #필사',
+    category: '일상/트렌드'
+  });
+}
+
+window.addEventListener('online', () => {
+  updateSyncPill();
+  if (state.settings.webhookUrl && (state.settings.offlineQueue || []).length > 0) {
+    syncPushToSheet();
+  }
+});
+
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+
+// 초기 실행
+render();
+handleShareTargetParams();
+</script>
+</body>
+</html>
